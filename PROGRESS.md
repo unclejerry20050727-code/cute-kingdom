@@ -843,9 +843,12 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - **字型（38-4）**：重建 + ?v=29
 - **release（38-5）**：regression+shots+push+.livesmoke38+PROGRESS
 
-- 38-0 ✅：計畫
-- 38-1 📋：flowerStand 家具+drawFlowerStand＋Bouquet 狀態機＋game.js 點花架入口/case flower/Esc/load/fullSave＋sfx scissors
-- 38-2 📋：renderFlower 花藝教室場景＋#screen-flower HTML/CSS/綁定
-- 38-3 📋：test/.flower38.mjs
-- 38-4 📋：字型 ?v=29
-- 38-5 📋：regression＋shots＋push＋livesmoke38＋PROGRESS
+- 38-0 ✅ c136126：計畫
+- 38-1 ✅ d881039：flowerStand 家具+drawFlowerStand＋Bouquet 狀態機（FLOWER_BUNDLES 3花束/三段timing剪枝/綁束/裝飾 每段×1.2加速/加錢存檔）＋game.js 點花架入口/case flower/Esc/load/fullSave＋sfx scissors
+- 38-2 ✅ 4fe13d9：renderFlower 花藝教室場景（海報+置物架盆栽/工作台花瓶隨stage逐朵插/主角圍裙+草帽+粉蝴蝶結/timing bar/黑板/完成蝴蝶結+閃光）＋#screen-flower HTML/CSS/綁定
+- 38-3 ✅ 158dcd1：test/.flower38.mjs 12項全過（課門檻/點花架/3花束/zone/三段命中/加速/自動回menu/折斷/存檔/Esc）＋修 updateBouquet 漏 result 1.6s 自動回
+- 38-4 ✅ 5bc36fb：字型重建 1421 glyphs（花架/玫瑰花束/野花籃/花冠/剪枝/綁束/裝飾…）＋?v=29
+- 38-5 ✅ 8191496+e826163+6e5cf04：regression 11套全過（含 peek-build 擺飾卡 7→8）＋shots＋push 1b6ea55..6e5cf04＋.livesmoke38 13項全過（live 行為：點花架→剪枝+綁束+裝飾→+30元→Esc）
+- 38-6：PROGRESS 完成記
+
+> 完成（2026-11-26）：花藝課正式有小遊戲——房間點花架→花藝教室，選花束（玫瑰15/野花30/花冠50），三段 timing（剪枝→綁束→裝飾，每段更快）成功→束+錢+束數存檔。主角圍裙+草帽+粉蝴蝶結。8 門課至此全有互動內容。下一輪候選：🏃 體育課升級（速度效果→小遊戲）／🎵 舞蹈課音遊。
