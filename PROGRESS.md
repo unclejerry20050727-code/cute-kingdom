@@ -802,3 +802,25 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 36-6 ✅ bf0597c＋6244ab4：regression 9 套全過＋shots＋push 3ed19eb..6244ab4＋.livesmoke36 15 項全過（live 行為：點貓→摸摸→餵 rice→Esc）
 
 > 完成（2026-11-26）：寵物課正式有互動——房間點小貓→🤚 摸摸（親密 +8、呼嚕＋愛心）／🍽️ 餵料理（先煮菜才有、吃一道菜 +20 親密＋進食動畫）。親密隨時間下降，貓咪表情隨親密變（開心/中性/撇嘴）。下一輪候選：☕ 咖啡機小遊戲／🌸 花藝課互動。
+
+## 第三十七輪（咖啡課——咖啡機小遊戲）
+> Round 36 完成。這輪把咖啡課做起來：點咖啡機→3飲品→兩段 timing（磨豆→停萃取）→杯+錢。完全鏡像第三十五輪烹飪課架構。
+
+### 設計
+- **狀態機（37-1）**：COFFEE_DRINKS 3 飲品（美式15/拿鐵30/卡布奇諾50；zone 0.30/0.22/0.15、speed 1.4/2.0/2.6）
+  - Coffee={state:menu-cook-result, t, recipe, round, mark, dir, speed, zone}
+  - startCoffee（hasCourse('coffee') 門檻）/exitCoffee/coffeePick/coffeeAction/updateCoffee
+  - 點咖啡機（furniture id=coffee）進場；Esc 離開；Game.coffee={n} 存檔/load
+  - sfx 新 'grind'（磨豆聲）
+- **場景（37-2）**：renderCoffee——奶綠牆+木吧台/咖啡機（銀身+把手+杯架+蒸汽）/主角圍裙+咖啡師扁帽/timing bar（第1下磨豆/第2下停萃取）/菜單黑板（☕ 今日菜單+3飲品）
+  - #screen-coffee HTML/CSS/.coffee-r/按鈕綁定
+- **測試（37-3）**：test/.coffee37.mjs ~11 項（課門檻/點咖啡機入口/3飲品/兩停/失敗回 menu/加錢存檔/Esc/pageErr）
+- **字型（37-4）**：重建 + ?v=28
+- **release（37-5）**：regression 9 套+shots+push+.livesmoke37+PROGRESS
+
+- 37-0 ✅：計畫
+- 37-1 📋：mini.js Coffee 狀態機＋game.js 點咖啡機入口/case coffee/Esc/fullSave＋sfx grind
+- 37-2 📋：renderCoffee 咖啡廳場景＋#screen-coffee HTML/CSS/綁定
+- 37-3 📋：test/.coffee37.mjs
+- 37-4 📋：字型 ?v=28
+- 37-5 📋：regression＋shots＋push＋livesmoke37＋PROGRESS
