@@ -826,3 +826,26 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 37-5 ✅ 9026aa8＋6560b19：regression 10 套全過＋shots＋push a43842e..6560b19＋.livesmoke37 12 項全過（live 行為：點咖啡機→磨豆+停萃取→+30元→Esc）
 
 > 完成（2026-11-26）：咖啡課正式有小遊戲——房間點咖啡機→咖啡廳，選飲品（美式15/拿鐵30/卡布奇諾50），兩段 timing（磨豆→停萃取，第二下更快）成功→杯+錢+杯數存檔。主角換上咖啡師圍裙+扁帽。下一輪候選：🌸 花藝課互動／🏃 體育課升級。
+
+## 第三十八輪（花藝課——花架小遊戲）
+> Round 37 完成。這輪把花藝課做起來：新增「花架」家具（花藝課解鎖）→點花架→3花束→三段 timing（剪枝→綁束→裝飾）→束+錢。鏡像 35/37 架構，花束一次做 3 朵（比咖啡多一段）。
+
+### 設計
+- **家具（38-1）**：flowerStand 花架（tab decor、1×1 h24 木桌+花瓶+3朵、block、needsCourse flower）＋drawFlowerStand
+- **狀態機（38-1）**：FLOWER_BUNDLES 3 花束（玫瑰花束15/野花籃30/花冠50；zone 0.30/0.22/0.15、speed 1.4/2.0/2.6；每束 3 朵花 color）
+  - Bouquet={state:menu-make-result, t, recipe, stage(0~2), mark, dir, speed, zone}
+  - startBouquet（hasCourse('flower')）/exitBouquet/bouquetPick/bouquetAction/updateBouquet
+  - 三段：剪枝→綁束→裝飾（每段新 zone、speed×1.3）；3 段全中→+coins、Game.flower={n}++存檔
+  - sfx 新 'scissors'（剪刀咔嚓）
+- **場景（38-2）**：renderFlower——粉牆木地/花藝教室海報+花架/工作台中央花瓶（隨 stage 逐朵插花）/主角圍裙+草帽+粉蝴蝶結/timing bar（剪枝/綁束/裝飾 n/3）/菜單黑板（🌸 今日花藝）
+  - #screen-flower HTML/CSS/.flower-r/按鈕綁定
+- **測試（38-3）**：test/.flower38.mjs（課門檻/點花架/3花束/zone/三段命中/加速/自動回menu/折斷/存檔/Esc/pageErr）
+- **字型（38-4）**：重建 + ?v=29
+- **release（38-5）**：regression+shots+push+.livesmoke38+PROGRESS
+
+- 38-0 ✅：計畫
+- 38-1 📋：flowerStand 家具+drawFlowerStand＋Bouquet 狀態機＋game.js 點花架入口/case flower/Esc/load/fullSave＋sfx scissors
+- 38-2 📋：renderFlower 花藝教室場景＋#screen-flower HTML/CSS/綁定
+- 38-3 📋：test/.flower38.mjs
+- 38-4 📋：字型 ?v=29
+- 38-5 📋：regression＋shots＋push＋livesmoke38＋PROGRESS
