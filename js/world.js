@@ -2039,7 +2039,7 @@ function wallItemHit(w, mx, my) {
 }
 
 /* ══════════ 第三十輪 30-5：寵物課——橘色虎斑小貓（正面、約30px、腳底=tile 中心）══════════ */
-function drawCat(ctx, tx, ty, t, walking) {
+function drawCat(ctx, tx, ty, t, walking, fx, happy) { /* 36-3：fx={hearts,eat}、happy=親密 0~100 */
   const [sx, sy] = tileScreen(tx, ty);
   const bob = walking ? Math.abs(Math.sin(t * 10)) * 2.2 : Math.sin(t * 2.2) * 1.1;
   const by = sy - bob;
@@ -2103,17 +2103,65 @@ function drawCat(ctx, tx, ty, t, walking) {
   for (const ox of [-3, 0, 3]) {
     ctx.beginPath(); ctx.moveTo(sx + ox, hy - 8.5); ctx.lineTo(sx + ox, hy - 5.5); ctx.stroke();
   }
-  /* 臉：開心閉眼(∩)+鼻+w嘴+腮紅 */
+  /* 臉：依親密分支（36-3）——≥60 開心閉眼∩+w嘴；30~60 圓眼平嘴；<30 圓眼撇嘴 */
+  const h = happy ?? 60;
   ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-  for (const sd of [-1, 1]) {
-    ctx.beginPath(); ctx.arc(sx + sd * 3.6, hy + 1.5, 2.1, Math.PI, 0); ctx.stroke();
+  if (h >= 60) {
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.arc(sx + sd * 3.6, hy + 1.5, 2.1, Math.PI, 0); ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = INK;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sx + sd * 3.6, hy + 1.2, 1.5, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.fillStyle = '#F08A9B';
   ctx.beginPath(); ctx.arc(sx, hy + 4.2, 1.1, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
-  ctx.beginPath(); ctx.arc(sx - 1.4, hy + 6, 1.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.arc(sx + 1.4, hy + 6, 1.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  if (h >= 60) {
+    ctx.beginPath(); ctx.arc(sx - 1.4, hy + 6, 1.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(sx + 1.4, hy + 6, 1.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  } else if (h >= 30) {
+    ctx.beginPath(); ctx.moveTo(sx - 1.6, hy + 6.2); ctx.lineTo(sx + 1.6, hy + 6.2); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(sx, hy + 8.2, 1.8, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+  }
   ctx.fillStyle = 'rgba(255,143,178,0.5)';
   for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sx + sd * 6.6, hy + 4, 1.9, 0, Math.PI * 2); ctx.fill(); }
+  /* 愛心（36-3）：升起淡出 */
+  if (fx && fx.hearts) for (const hh of fx.hearts) {
+    if (hh.t < 0) continue;
+    const k = hh.t / 1.2;
+    ctx.globalAlpha = 1 - k;
+    ctx.fillStyle = '#FF6B8A';
+    drawHeartShape(ctx, tileScreen(hh.x, hh.y)[0], hy - 12 - k * 20, 3 + k * 2.5);
+    ctx.globalAlpha = 1;
+  }
+  /* 進食（36-3）：貓前小盤+菜縮小+啃咬 */
+  if (fx && fx.eat) {
+    const e = fx.eat;
+    const k = Math.min(1, e.t / 1.4);
+    const px = sx - 16, py = sy - 3;
+    ctx.fillStyle = '#FFF6EA';
+    ctx.beginPath(); ctx.ellipse(px, py, 10, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.save();
+    ctx.translate(px, py - 3);
+    const sc = 0.5 * (1 - k * 0.45);
+    ctx.scale(sc, sc);
+    drawDish(ctx, 0, 0, COOK_RECIPES.find(r => r.id === e.id), t);
+    ctx.restore();
+    if (e.t < 1.2 && Math.sin(e.t * 16) > 0) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(sx - 11, hy + 3); ctx.lineTo(sx - 8, hy + 5); ctx.stroke();
+    }
+  }
   ctx.restore();
+}
+/* 36-3：小愛心 */
+function drawHeartShape(ctx, x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.9);
+  ctx.bezierCurveTo(x - s, y + s * 0.2, x - s * 0.7, y - s * 0.9, x, y - s * 0.25);
+  ctx.bezierCurveTo(x + s * 0.7, y - s * 0.9, x + s, y + s * 0.2, x, y + s * 0.9);
+  ctx.fill();
 }
