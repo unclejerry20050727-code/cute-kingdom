@@ -1538,6 +1538,96 @@ function updateCook(dt) {
   }
 }
 
+/* ══════════ 第三十七輪 37-1：咖啡課——咖啡機小遊戲（狀態機） ══════════ */
+const COFFEE_DRINKS = [
+  { id: 'americano', name: '美式咖啡', emoji: '☕', coins: 15, zone: 0.30, speed: 1.4 },
+  { id: 'latte',     name: '拿鐵',     emoji: '🥛', coins: 30, zone: 0.22, speed: 2.0 },
+  { id: 'cappuccino',name: '卡布奇諾', emoji: '🍵', coins: 50, zone: 0.15, speed: 2.6 },
+];
+let Coffee = null;
+
+function coffeeNewZone(r) {
+  const z0 = 0.06 + Math.random() * (0.88 - r.zone);
+  return { z0, z1: z0 + r.zone };
+}
+
+function startCoffee() {
+  if (!hasCourse('coffee')) { showToast('☕ 要先上『咖啡課』才能用咖啡機喔～'); return; }
+  closePetMenu(); /* 第三十六輪：先收合寵物選單 */
+  sfx('pop');
+  Coffee = { state: 'menu', t: 0, recipe: null, round: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  $('#screen-coffee').classList.remove('hidden');
+  setSub('coffee');
+  setCoffeeUI('今天想做什麼？（選飲品）');
+}
+
+function exitCoffee() {
+  $('#screen-coffee').classList.add('hidden');
+  Coffee = null;
+  setSub('free');
+}
+
+function setCoffeeUI(msg) {
+  const btn = $('#coffee-act'), rec = $('#coffee-recipes');
+  if (!btn || !Coffee) return;
+  if (rec) rec.classList.toggle('hidden', Coffee.state !== 'menu');
+  if (Coffee.state === 'menu') { btn.textContent = '☕ 選飲品'; btn.disabled = true; btn.classList.remove('hot'); }
+  else if (Coffee.state === 'cook') { btn.textContent = Coffee.round === 0 ? '🫘 磨豆！' : '⏱️ 停萃取！'; btn.disabled = false; btn.classList.add('hot'); }
+  else { btn.textContent = '✨ 完成～'; btn.disabled = true; btn.classList.remove('hot'); }
+  if (msg) $('#coffee-msg').textContent = msg;
+}
+
+function coffeePick(id) {
+  if (!Coffee || Coffee.state !== 'menu') return;
+  const r = COFFEE_DRINKS.find(x => x.id === id);
+  if (!r) return;
+  Coffee.recipe = r; Coffee.round = 0;
+  Coffee.mark = 0; Coffee.dir = 1; Coffee.speed = r.speed;
+  Coffee.zone = coffeeNewZone(r);
+  Coffee.state = 'cook'; Coffee.t = 0;
+  sfx('grind');
+  setCoffeeUI(`開始做 ${r.emoji} ${r.name}！先磨豆、再停萃取～`);
+}
+
+function coffeeAction() {
+  if (!Coffee || Coffee.state !== 'cook') return;
+  if (Coffee.mark >= Coffee.zone.z0 && Coffee.mark <= Coffee.zone.z1) {
+    Coffee.round += 1;
+    if (Coffee.round >= 2) {
+      const r = Coffee.recipe;
+      Game.money += r.coins;
+      Game.coffee = Game.coffee || { n: 0 };
+      Game.coffee.n += 1;
+      saveGame(fullSave(Game.stage));
+      Coffee.state = 'result'; Coffee.t = 0;
+      sfx('ding');
+      setCoffeeUI(`🎉 ${r.emoji} ${r.name}完成！+${r.coins} 元（目前共做 ${Game.coffee.n} 杯）`);
+    } else {
+      sfx('grind');
+      Coffee.zone = coffeeNewZone(Coffee.recipe);
+      Coffee.speed = Coffee.recipe.speed * 1.35; /* 第 2 下更快 */
+      setCoffeeUI('漂亮！磨好了，準備停萃取（第二下更快）～');
+    }
+  } else {
+    Coffee.state = 'menu'; Coffee.t = 0;
+    sfx('buzz');
+    setCoffeeUI('💨 溢出了…再來一次～');
+  }
+}
+
+function updateCoffee(dt) {
+  if (!Coffee) return;
+  Coffee.t += dt;
+  if (Coffee.state === 'cook') {
+    Coffee.mark += Coffee.dir * Coffee.speed * dt;
+    if (Coffee.mark > 1) { Coffee.mark = 2 - Coffee.mark; Coffee.dir = -1; }
+    else if (Coffee.mark < 0) { Coffee.mark = -Coffee.mark; Coffee.dir = 1; }
+  } else if (Coffee.state === 'result' && Coffee.t >= 1.6) {
+    Coffee.state = 'menu'; Coffee.t = 0; Coffee.recipe = null;
+    setCoffeeUI('接下來想做什麼？（選飲品）');
+  }
+}
+
 /* ══════════ 第三十五輪 35-2：renderCook——廚房場景 ══════════ */
 function renderCook(ctx, t) {
   /* 背景：暖色牆＋木地板 */

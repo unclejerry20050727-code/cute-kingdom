@@ -232,6 +232,7 @@ function beginGame(save, skipIntro) {
     ? { x: save.pet.x, y: save.pet.y, walking: false, happy: typeof save.pet.happy === 'number' ? save.pet.happy : 60, petN: save.pet.petN || 0, feedN: save.pet.feedN || 0 }
     : (hasCourse('pet') ? { x: 4.5, y: 5.5, walking: false, happy: 60, petN: 0, feedN: 0 } : null); /* 第三十輪 30-5：小貓（無存檔=玩家出生點旁）；36-1：親密度 */
   Game.cook = (save.cook && typeof save.cook.n === 'number') ? { n: save.cook.n, dishes: save.cook.dishes || { rice: 0, soup: 0, grill: 0 } } : null; /* 第三十五輪 35-1；36-1：料理庫存 */
+  Game.coffee = (save.coffee && typeof save.coffee.n === 'number') ? { n: save.coffee.n } : null; /* 第三十七輪 37-1 */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -492,6 +493,9 @@ function updateGame(dt) {
       break;
     case 'cook':
       updateCook(dt); /* 第三十五輪 35-1：烹飪 */
+      break;
+    case 'coffee':
+      updateCoffee(dt); /* 第三十七輪 37-1：咖啡 */
       break;
     case 'placing': {
       const pl = Game.placement;
@@ -1314,6 +1318,7 @@ function setupInput() {
       if (Game.sub === 'school') { exitSchool(); return; } /* 第二十八輪 */
       if (Game.sub === 'fish') { exitFishing(); return; } /* 第三十輪 30-4 */
       if (Game.sub === 'cook') { exitCooking(); return; } /* 第三十五輪 35-1 */
+      if (Game.sub === 'coffee') { exitCoffee(); return; } /* 第三十七輪 37-1 */
       if (Game.sub === 'free' && !$('#pet-menu').classList.contains('hidden')) { closePetMenu(); return; } /* 36-2：收寵物選單 */
       if (Game.sub === 'placing') cancelPlacement();
       else if (!$('#build-panel').classList.contains('hidden')) closeBuildPanel();
@@ -1402,7 +1407,11 @@ function setupInput() {
         }
         /* 第三十五輪 35-1：點爐子→烹飪小遊戲 */
         const cookHit = removeTargetFromMouse();
-        if (cookHit && cookHit.type === 'floor' && Game.furniture[cookHit.idx].id === 'stove') { startCooking(); break; }
+        if (cookHit && cookHit.type === 'floor') { /* 37-1：爐子/咖啡機入口 */
+          const hitFurn = Game.furniture[cookHit.idx].id;
+          if (hitFurn === 'stove') { startCooking(); break; }
+          if (hitFurn === 'coffee') { startCoffee(); break; } /* 第三十七輪 37-1 */
+        }
         /* 第三十六輪 36-2：點小貓→寵物選單（點別處收合，點擊放行） */
         if (Game.pet) {
           if (Math.hypot(tx - Game.pet.x, ty - Game.pet.y) < 0.8) { openPetMenu(); break; }
@@ -1904,6 +1913,7 @@ function fullSave(stage) {
     fish: { caught: Game.fish ? Game.fish.caught : 0 }, /* 第三十輪 30-4：釣魚紀錄 */
     pet: Game.pet ? { x: +Game.pet.x.toFixed(3), y: +Game.pet.y.toFixed(3), happy: Math.round(Game.pet.happy ?? 60), petN: Game.pet.petN || 0, feedN: Game.pet.feedN || 0 } : null, /* 第三十輪 30-5：小貓；36-1：親密/次數 */
     cook: Game.cook ? { n: Game.cook.n, dishes: Game.cook.dishes || { rice: 0, soup: 0, grill: 0 } } : null, /* 第三十五輪 35-1：做菜數；36-1：料理庫存 */
+    coffee: Game.coffee ? { n: Game.coffee.n } : null, /* 第三十七輪 37-1：做杯數 */
   };
 }
 

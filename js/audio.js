@@ -160,6 +160,12 @@ function sfx(name) {
       tone(300, t, 0.07, { type: 'square', vol: 0.04, slideTo: 170 });
       tone(340, t + 0.14, 0.07, { type: 'square', vol: 0.04, slideTo: 200 });
       break;
+    case 'grind': /* 第三十七輪 37-1：磨豆（嗶嗶聲+低頻隆隆） */
+      tone(140, t, 0.05, { type: 'square', vol: 0.035, slideTo: 110 });
+      tone(150, t + 0.07, 0.05, { type: 'square', vol: 0.035, slideTo: 120 });
+      tone(145, t + 0.14, 0.05, { type: 'square', vol: 0.03, slideTo: 115 });
+      tone(70, t, 0.32, { type: 'sawtooth', vol: 0.03, slideTo: 58 });
+      break;
   }
 }
 
