@@ -774,3 +774,29 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 35-6 ✅ a7a30e1＋c9b6664：regression 8套全過（.cook35/.course30/.course29/.fish32-34/flow/peek-build）＋shots＋push 5debc1f..c9b6664＋.livesmoke35 12項全過（live 行為：點爐子→兩停火→+20元→Esc）
 
 > 完成（2026-11-26）：烹飪課正式有小遊戲——房間點爐子進廚房，選食譜（蛋炒飯/番茄蛋湯/烤全魚），timing bar 兩下停火成功→菜+錢+道菜數存檔。下一輪候選：☕ 咖啡機小遊戲／🐾 摸摸貓（餵料理）。
+
+## 第三十六輪（寵物課——摸摸貓＋餵料理）
+> Round 35 完成。這輪把寵物課和烹飪課串起來：煮出來的菜可以餵貓，貓有「親密度」系統（0~100、隨時間下降），點貓→寵物選單（摸摸/餵料理）。
+
+### 設計
+- **資料（36-1）**
+  - Game.pet={x,y,walking,happy(0~100 預設60),petN,feedN}（happy/petN/feedN 進存檔；walking 不存）
+  - Game.cook={n,dishes:{rice,soup,grill}} 手上料理數（進存檔）；烹飪成功→對應菜+1
+  - 親密度衰減 -0.1/s；≥80 時偶爾自發冒愛心
+- **互動（36-2）**
+  - free 點貓（0.8 tile 內）→#pet-menu 彈出（每幀跟貓重新定位）；點別處/Esc 收合
+  - 🤚 摸摸：happy+8、petN++、sfx purr、愛心粒子
+  - 🍽️ 餵料理：顯示手上菜鈕（僅>0）；無菜→toast「沒有菜了～先去煮一道吧！」；選→dishes-1、feedN++、happy+20、sfx nom、1.4s 進食動畫（盤子+菜縮小）
+- **外觀（36-3）**：drawCat(ctx,tx,ty,t,walking,fx,happy)
+  - happy≥60 開心閉眼∩+w嘴；30~60 圓眼平嘴；<30 圓眼撇嘴（悲傷）
+  - 愛心：升起+淡出；進食：貓前小盤+菜（drawDish 0.45x）縮小
+- **黑板（36-1）**：menu 食譜旁加「(手上 xN)」
+- **sfx（36-2）**：purr（低頻呼嚕）／nom（短聲兩下）
+
+- 36-0 ✅：計畫
+- 36-1 📋：資料+存檔/load＋dish 庫存＋黑板手上數
+- 36-2 📋：點貓＋#pet-menu（DOM/CSS/綁定）＋petCat/feedCat＋衰減/fx＋sfx purr/nom
+- 36-3 📋：drawCat 親密表情＋愛心＋進食
+- 36-4 📋：test/.pet36.mjs
+- 36-5 📋：字型 ?v=27
+- 36-6 📋：regression＋push＋livesmoke36
