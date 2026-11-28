@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       bundles: FLOWER_BUNDLES.length === 3 && FLOWER_BUNDLES.find(x => x.id === 'crown').coins === 50, /* 38-1 */
       threeStage: ba.includes('Bouquet.stage < 2') && ba.includes('Game.flower.n += 1'), /* 38-1 */
       sfxScissors: sf.includes("case 'scissors'"), /* 38-1 */
-      furniture: FURNITURE_ITEMS.flowerStand && FURNITURE_ITEMS.flowerStand.needsCourse === 'flower', /* 38-1 */
+      furniture: BUILD_ITEMS.flowerStand && BUILD_ITEMS.flowerStand.needsCourse === 'flower', /* 38-1 */
       studio: rf.includes('drawCharacter') && rf.includes('今日花藝'), /* 38-2 */
       html: !!document.getElementById('flower-act') && document.querySelectorAll('#flower-recipes .flower-r').length === 3, /* 38-2 */
       css: css.some(t => t.includes('#screen-flower')) && css.some(t => t.includes('.flower-r')), /* 38-2 */
