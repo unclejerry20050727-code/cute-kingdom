@@ -109,6 +109,8 @@ function init() {
   const cookAct = $('#cook-act');
   cookAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!cookAct.disabled) cookAction(); });
   document.querySelectorAll('#cook-recipes .cook-r').forEach(b => { b.onclick = () => cookPick(b.dataset.id); });
+  $('#pet-pet').onclick = () => petCat(); /* 36-2：摸摸小貓 */
+  $('#pet-feed').onclick = () => { sfx('click'); showPetDishes(); }; /* 36-2：餵料理 */
   /* 第二十八輪：學校 */
   $('#school-x').onclick = () => { sfx('back'); exitSchool(); };
   $('#school-tut').onclick = () => advanceSchoolTut();
@@ -412,6 +414,15 @@ function updateGame(dt) {
         pet.x = Math.min(9.7, Math.max(0.3, pet.x));
         pet.y = Math.min(9.7, Math.max(0.3, pet.y));
       }
+      /* 第三十六輪 36-2：親密度衰減＋寵物特效更新＋選單跟貓 */
+      if (Game.pet) {
+        Game.pet.happy = Math.max(0, (Game.pet.happy ?? 60) - dt * 0.1);
+        if (Game.pet.happy >= 80 && Math.random() < dt * 0.25) PetFx.hearts.push({ x: Game.pet.x + (Math.random() - 0.5) * 0.5, y: Game.pet.y - 0.3, t: 0 });
+        if (!$('#pet-menu').classList.contains('hidden')) positionPetMenu();
+      }
+      for (const h of PetFx.hearts) h.t += dt;
+      PetFx.hearts = PetFx.hearts.filter(h => h.t < 1.2);
+      if (PetFx.eat) { PetFx.eat.t += dt; if (PetFx.eat.t > 1.4) PetFx.eat = null; }
       /* 第十五輪：姿勢計時（1.8s 自動回 idle） */
       if (Game.player.pose) {
         Game.player.pose.t += dt;
@@ -1180,7 +1191,7 @@ function renderGame() {
     const pet = Game.pet;
     items.push({
       depth: pet.x + pet.y + 0.15,
-      draw: () => drawCat(ctx, pet.x, pet.y, Game.t, !!pet.walking),
+      draw: () => drawCat(ctx, pet.x, pet.y, Game.t, !!pet.walking, PetFx, pet.happy ?? 60), /* 36-2：特效+親密 */
     });
   }
 
@@ -1303,6 +1314,7 @@ function setupInput() {
       if (Game.sub === 'school') { exitSchool(); return; } /* 第二十八輪 */
       if (Game.sub === 'fish') { exitFishing(); return; } /* 第三十輪 30-4 */
       if (Game.sub === 'cook') { exitCooking(); return; } /* 第三十五輪 35-1 */
+      if (Game.sub === 'free' && !$('#pet-menu').classList.contains('hidden')) { closePetMenu(); return; } /* 36-2：收寵物選單 */
       if (Game.sub === 'placing') cancelPlacement();
       else if (!$('#build-panel').classList.contains('hidden')) closeBuildPanel();
     }
@@ -1391,6 +1403,11 @@ function setupInput() {
         /* 第三十五輪 35-1：點爐子→烹飪小遊戲 */
         const cookHit = removeTargetFromMouse();
         if (cookHit && cookHit.type === 'floor' && Game.furniture[cookHit.idx].id === 'stove') { startCooking(); break; }
+        /* 第三十六輪 36-2：點小貓→寵物選單（點別處收合，點擊放行） */
+        if (Game.pet) {
+          if (Math.hypot(tx - Game.pet.x, ty - Game.pet.y) < 0.8) { openPetMenu(); break; }
+          if (!$('#pet-menu').classList.contains('hidden')) closePetMenu();
+        }
         if (tx > 0.2 && ty > 0.2 && tx < N - 0.2 && ty < N - 0.2) {
           Game.moveTarget = { x: clamp(tx, 0.4, N - 0.4), y: clamp(ty, 0.4, N - 0.4) };
         }
@@ -1497,6 +1514,67 @@ function setupInput() {
 
 /* ══════════ 教學提示（箭頭+圈圈） ══════════ */
 let hintTarget = null;
+/* ═══ 第三十六輪 36-2：寵物課——摸摸貓/餵料理（親密度） ═══ */
+const PetFx = { hearts: [], eat: null }; /* hearts:{x,y,t}；eat:{id,t} */
+function openPetMenu() {
+  sfx('pop');
+  $('#pet-dishes').classList.add('hidden');
+  $('#pet-main').classList.remove('hidden');
+  $('#pet-menu').classList.remove('hidden');
+  positionPetMenu();
+}
+function closePetMenu() { $('#pet-menu').classList.add('hidden'); }
+function positionPetMenu() {
+  if (!Game.pet || $('#pet-menu').classList.contains('hidden')) return;
+  const [cx, cy] = tileScreen(Game.pet.x, Game.pet.y);
+  const el = $('#pet-menu');
+  el.style.left = (Game.offX + cx * Game.ws) + 'px';
+  el.style.top = (Game.offY + cy * Game.ws - 52) + 'px'; /* 貓頭上方 */
+}
+function petCat() {
+  const pet = Game.pet;
+  if (!pet) return;
+  pet.happy = Math.min(100, (pet.happy ?? 60) + 8);
+  pet.petN = (pet.petN || 0) + 1;
+  sfx('purr');
+  for (let i = 0; i < 3; i++) PetFx.hearts.push({ x: pet.x + (Math.random() - 0.5) * 0.5, y: pet.y - 0.3, t: -i * 0.18 });
+  showToast(pet.happy >= 80 ? '💗 小貓超開心！喵～' : pet.happy >= 40 ? '😸 小貓舒服地呼嚕～' : '😼 小貓心情好多了～');
+  saveGame(fullSave(Game.stage));
+  closePetMenu();
+}
+function showPetDishes() {
+  const dishes = (Game.cook && Game.cook.dishes) || { rice: 0, soup: 0, grill: 0 };
+  const box = $('#pet-dishes');
+  box.innerHTML = '';
+  let n = 0;
+  COOK_RECIPES.forEach(r => {
+    const c = dishes[r.id] || 0;
+    if (c <= 0) return;
+    n++;
+    const b = document.createElement('button');
+    b.className = 'pet-d';
+    b.textContent = `${r.emoji} ${r.name} x${c}`;
+    b.onclick = () => feedCat(r.id);
+    box.appendChild(b);
+  });
+  if (!n) { showToast('🍽️ 沒有菜了～先去煮一道吧（點爐子）'); sfx('buzz'); closePetMenu(); return; }
+  $('#pet-main').classList.add('hidden');
+  box.classList.remove('hidden');
+}
+function feedCat(id) {
+  const pet = Game.pet;
+  if (!pet || !Game.cook || (Game.cook.dishes[id] || 0) <= 0) return;
+  Game.cook.dishes[id] -= 1;
+  pet.feedN = (pet.feedN || 0) + 1;
+  pet.happy = Math.min(100, (pet.happy ?? 60) + 20);
+  const r = COOK_RECIPES.find(x => x.id === id);
+  PetFx.eat = { id, t: 0 };
+  sfx('nom');
+  showToast(`😋 小貓超愛${r.name}！`);
+  saveGame(fullSave(Game.stage));
+  closePetMenu();
+}
+
 function showHint(el, label) {
   if (!el || el.offsetParent === null) return; /* 第十輪：目標不可見（面板已關）就不顯示，避免延遲 setTimeout 造成殘留紅圈 */
   hintTarget = el;

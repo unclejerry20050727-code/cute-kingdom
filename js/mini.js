@@ -1462,6 +1462,7 @@ function cookNewZone(r) {
 
 function startCooking() {
   if (!hasCourse('cooking')) { showToast('🍳 先上『烹飪課』才能煮東西喔～'); return; }
+  closePetMenu(); /* 第三十六輪 36-2：先收合寵物選單 */
   sfx('pop');
   Cook = { state: 'menu', t: 0, recipe: null, round: 0, mark: 0, dir: 1, speed: 0, zone: null };
   $('#screen-cook').classList.remove('hidden');

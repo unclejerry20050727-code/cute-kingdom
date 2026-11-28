@@ -151,6 +151,15 @@ function sfx(name) {
       tone(659, t, 0.12, { type: 'sine', vol: 0.05, slideTo: 880 });
       tone(988, t + 0.1, 0.08, { type: 'triangle', vol: 0.03, release: 0.1 });
       break;
+    case 'purr': /* 第三十六輪 36-2：貓咪呼嚕（低頻嘟嚕 x3） */
+      tone(92, t, 0.34, { type: 'triangle', vol: 0.05, slideTo: 80 });
+      tone(96, t + 0.17, 0.3, { type: 'triangle', vol: 0.045, slideTo: 84 });
+      tone(90, t + 0.34, 0.26, { type: 'triangle', vol: 0.04, slideTo: 78 });
+      break;
+    case 'nom': /* 36-2：小貓進食（短聲 x2） */
+      tone(300, t, 0.07, { type: 'square', vol: 0.04, slideTo: 170 });
+      tone(340, t + 0.14, 0.07, { type: 'square', vol: 0.04, slideTo: 200 });
+      break;
   }
 }
 
