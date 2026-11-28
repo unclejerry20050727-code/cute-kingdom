@@ -1915,7 +1915,7 @@ function exitBouquet() {
   $('#screen-flower').classList.add('hidden');
   setSub('free'); sfx('back');
 }
-function setFlowerUI() {
+function setFlowerUI(overrideMsg) {
   const msg = $('#flower-msg'), act = $('#flower-act'), recs = $('#flower-recipes');
   if (!Bouquet) return;
   if (Bouquet.state === 'menu') {
@@ -1932,6 +1932,7 @@ function setFlowerUI() {
     act.disabled = true; act.classList.remove('hot'); act.textContent = '🌸 完成';
     msg.textContent = `🎉 ${Bouquet.recipe.name}完成！+${Bouquet.recipe.coins} 元（目前共做 ${Game.flower.n} 束）`;
   }
+  if (overrideMsg) msg.textContent = overrideMsg;
 }
 function bouquetPick(id) {
   if (!Bouquet || Bouquet.state !== 'menu') return;
@@ -1957,11 +1958,19 @@ function bouquetAction() {
     sfx('buzz');
     showToast('💨 花枝折斷了…再來一次～');
     Bouquet.state = 'menu';
+    setFlowerUI('💨 花枝折斷了…再來一次～');
+    return;
   }
   setFlowerUI();
 }
 function updateBouquet(dt) {
-  if (!Bouquet || Bouquet.state !== 'make') return;
+  if (!Bouquet) return;
+  if (Bouquet.state === 'result') {
+    Bouquet.t += dt;
+    if (Bouquet.t > 1.6) { Bouquet.state = 'menu'; setFlowerUI(); } /* 1.6s 自動回 menu */
+    return;
+  }
+  if (Bouquet.state !== 'make') return;
   Bouquet.t += dt;
   Bouquet.mark += Bouquet.dir * Bouquet.speed * dt;
   if (Bouquet.mark >= 1) { Bouquet.mark = 1; Bouquet.dir = -1; }
