@@ -819,8 +819,10 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - **release（37-5）**：regression 9 套+shots+push+.livesmoke37+PROGRESS
 
 - 37-0 ✅：計畫
-- 37-1 📋：mini.js Coffee 狀態機＋game.js 點咖啡機入口/case coffee/Esc/fullSave＋sfx grind
-- 37-2 📋：renderCoffee 咖啡廳場景＋#screen-coffee HTML/CSS/綁定
-- 37-3 📋：test/.coffee37.mjs
-- 37-4 📋：字型 ?v=28
-- 37-5 📋：regression＋shots＋push＋livesmoke37＋PROGRESS
+- 37-1 ✅ 3ec6670：Coffee 狀態機（COFFEE_DRINKS 3飲品/磨豆+停萃取兩段/加錢存檔）＋game.js 點咖啡機入口/case coffee/Esc/load/fullSave＋sfx grind
+- 37-2 ✅ 92c84ce：renderCoffee 咖啡廳場景（咖啡機豆槽跳動+計量表+萃取流/主角圍裙+咖啡師扁帽/timing bar/菜單黑板）＋#screen-coffee HTML/CSS/綁定
+- 37-3 ✅ 3d5939e：test/.coffee37.mjs 12 項全過（課門檻/點咖啡機/3飲品/zone/兩段命中/加速/自動回menu/溢出/存檔/Esc）
+- 37-4 ✅ db22da2：字型重建 1407 glyphs（美式/拿鐵/卡布奇諾/磨豆/停萃取…）＋?v=28
+- 37-5 ✅ 9026aa8＋6560b19：regression 10 套全過＋shots＋push a43842e..6560b19＋.livesmoke37 12 項全過（live 行為：點咖啡機→磨豆+停萃取→+30元→Esc）
+
+> 完成（2026-11-26）：咖啡課正式有小遊戲——房間點咖啡機→咖啡廳，選飲品（美式15/拿鐵30/卡布奇諾50），兩段 timing（磨豆→停萃取，第二下更快）成功→杯+錢+杯數存檔。主角換上咖啡師圍裙+扁帽。下一輪候選：🌸 花藝課互動／🏃 體育課升級。
