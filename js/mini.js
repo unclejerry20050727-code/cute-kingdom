@@ -1754,3 +1754,135 @@ function drawDish(ctx, x, y, r, t) {
   ctx.fillStyle = '#FFB84D';
   for (let i = 0; i < 2; i++) { const a = t * 3 + i * Math.PI; const sxx = x + Math.cos(a) * 58, syy = y - 14 + Math.sin(a) * 16; ctx.save(); ctx.translate(sxx, syy); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(2, -2); ctx.lineTo(7, 0); ctx.lineTo(2, 2); ctx.lineTo(0, 7); ctx.lineTo(-2, 2); ctx.lineTo(-7, 0); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill(); ctx.restore(); }
 }
+
+/* ══════════ 第三十七輪 37-2：renderCoffee——咖啡廳場景 ══════════ */
+function renderCoffee(ctx, t) {
+  /* 背景：拿鐵色牆＋木地板 */
+  ctx.fillStyle = '#F3E9D7'; ctx.fillRect(0, 0, 980, 430);
+  ctx.fillStyle = '#C89B6A'; ctx.fillRect(0, 430, 980, 130);
+  ctx.strokeStyle = 'rgba(138,90,59,0.25)'; ctx.lineWidth = 2;
+  for (let x = 60; x < 980; x += 96) { ctx.beginPath(); ctx.moveTo(x, 430); ctx.lineTo(x - 14, 560); ctx.stroke(); }
+  /* 牆上小窗＋菜單海報 */
+  ctx.fillStyle = '#BFE3F2'; roundRectPath(ctx, 120, 90, 120, 100, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(180, 90); ctx.lineTo(180, 190); ctx.moveTo(120, 140); ctx.lineTo(240, 140); ctx.stroke();
+  ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 60, 240, 150, 110, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFF6E8'; ctx.font = '800 17px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('☕ 咖啡吧', 135, 268);
+  ctx.font = '700 13px RHR, sans-serif';
+  ctx.fillText('每天現烘', 135, 296);
+  ctx.fillText('熱飲供應', 135, 318);
+
+  const brewing = Coffee && Coffee.state === 'cook';
+  /* 吧台（右） */
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(690, 486, 130, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#B98A5C'; roundRectPath(ctx, 560, 330, 260, 156, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#D8B48C'; roundRectPath(ctx, 552, 322, 276, 16, 8); ctx.fill(); ctx.stroke();
+  /* 咖啡機（銀身） */
+  ctx.fillStyle = '#C8D0D8'; roundRectPath(ctx, 620, 178, 150, 148, 14); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 632, 188, 126, 22, 8); ctx.fill(); /* 豆槽 */
+  if (brewing && Coffee.round === 0) { /* 磨豆中：豆子在跳 */
+    ctx.fillStyle = '#5A3A22';
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(650 + i * 18, 199 + Math.abs(Math.sin(t * 16 + i)) * -5, 4, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.fillStyle = '#FFF8F0'; ctx.beginPath(); ctx.arc(700, 240, 17, 0, Math.PI * 2); ctx.fill(); /* 計量表 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  const na = brewing ? t * 6 : -Math.PI / 3;
+  ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(700, 240); ctx.lineTo(700 + Math.cos(na) * 12, 240 + Math.sin(na) * 12); ctx.stroke();
+  ctx.fillStyle = '#8FA0AD'; ctx.beginPath(); ctx.arc(652, 244, 6, 0, Math.PI * 2); ctx.arc(672, 244, 6, 0, Math.PI * 2); ctx.fill(); /* 按鈕 */
+  /* 沖煮頭＋把手 */
+  ctx.fillStyle = '#5A6B7A'; roundRectPath(ctx, 680, 288, 40, 26, 5); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = '#3A2A1A'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(720, 300); ctx.lineTo(748, 306); ctx.stroke();
+  /* 杯架＋杯子 */
+  ctx.fillStyle = '#8FA0AD'; roundRectPath(ctx, 656, 316, 88, 10, 4); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#FFF8F0';
+  ctx.beginPath(); ctx.moveTo(676, 344); ctx.lineTo(716, 344); ctx.lineTo(711, 366); ctx.lineTo(681, 366); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  if (brewing && Coffee.round >= 1) { /* 萃取中：咖啡流 */
+    ctx.strokeStyle = '#4A2E1E'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(696, 314); ctx.lineTo(696, 342); ctx.moveTo(704, 314); ctx.lineTo(704, 342); ctx.stroke();
+    ctx.fillStyle = '#6B4226'; ctx.beginPath(); ctx.ellipse(700, 344, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  if (brewing) { /* 蒸汽 */
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    for (let i = 0; i < 3; i++) { const sy = 336 - ((t * 26 + i * 20) % 60), sx = 700 + (i - 1) * 12 + Math.sin(t * 2.4 + i) * 5; ctx.globalAlpha = Math.max(0, 1 - (336 - sy) / 60); ctx.beginPath(); ctx.arc(sx, sy, 4 + i, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 中間吧台（result 時上杯） */
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(455, 486, 84, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#B98A5C'; roundRectPath(ctx, 380, 352, 150, 134, 8); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#D8B48C'; roundRectPath(ctx, 372, 344, 166, 16, 8); ctx.fill(); ctx.stroke();
+  if (Coffee && Coffee.state === 'result' && Coffee.recipe) {
+    const r = Coffee.recipe, cx = 455, cy = 430;
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(cx, cy, 46, 12, 0, 0, Math.PI * 2); ctx.fill(); /* 碟 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#FFF8F0';
+    ctx.beginPath(); ctx.moveTo(cx - 30, cy - 46); ctx.lineTo(cx + 30, cy - 46); ctx.lineTo(cx + 23, cy - 4); ctx.lineTo(cx - 23, cy - 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 34, cy - 26, 10, -Math.PI / 2, Math.PI / 2); ctx.stroke(); /* 杯把 */
+    ctx.fillStyle = r.id === 'americano' ? '#4A2E1E' : r.id === 'latte' ? '#C89B6A' : '#7A4A2B';
+    ctx.beginPath(); ctx.ellipse(cx, cy - 46, 29, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    if (r.id !== 'americano') { /* 奶泡＋拉花 */
+      ctx.fillStyle = 'rgba(255,248,240,0.9)'; ctx.beginPath(); ctx.ellipse(cx, cy - 46, 20, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#C89B6A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx - 6, cy - 47, 4, 0.4, Math.PI * 1.6); ctx.arc(cx + 6, cy - 47, 4, -0.6, Math.PI * 0.6); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; /* 蒸汽＋閃光 */
+    for (let i = 0; i < 3; i++) { const sy = cy - 58 - ((t * 22 + i * 18) % 44), sx = cx - 12 + i * 12 + Math.sin(t * 2 + i) * 4; ctx.globalAlpha = Math.max(0, 0.9 - (cy - 58 - sy) / 44); ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 主角（左，圍裙＋咖啡師扁帽） */
+  const px = 292, py = 484 + Math.sin(t * 1.8) * 1.5, s = 1.15;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s });
+  ctx.save();
+  const acx = px + 2, aw = 34 * s;
+  ctx.fillStyle = '#F5EFE2'; roundRectPath(ctx, acx - aw / 2, py - 52 * s, aw, 46 * s, 7); ctx.fill(); /* 圍裙 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(acx - aw / 2 + 5, py - 28 * s); ctx.lineTo(acx + aw / 2 - 5, py - 28 * s); ctx.stroke();
+  const hx = px + 2, hy = py - 87 * s + 3;
+  ctx.fillStyle = '#FFFFFF';
+  roundRectPath(ctx, hx - 16, hy - 8, 32, 12, 5); ctx.fill(); /* 扁帽 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.ellipse(hx + 12, hy + 4, 12, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); /* 帽簷 */
+  ctx.fillStyle = '#8A5A3B'; ctx.beginPath(); ctx.arc(hx, hy - 2, 3, 0, Math.PI * 2); ctx.fill(); /* 小 logo */
+  ctx.restore();
+
+  /* timing bar（cook 狀態） */
+  if (brewing) {
+    const bx = 300, by = 148, bw = 380;
+    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Coffee.zone.z0 * bw, by + 3, (Coffee.zone.z1 - Coffee.zone.z0) * bw, 20);
+    ctx.restore();
+    const mx = bx + Coffee.mark * bw;
+    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
+    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${Coffee.round === 0 ? '磨豆' : '萃取'} ${Coffee.round + 1} / 2`, bx + bw + 14, by + 13);
+  }
+
+  /* 菜單黑板（menu 狀態） */
+  if (Coffee && Coffee.state === 'menu') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 316, 106, 348, 158, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#3E5E4E'; roundRectPath(ctx, 328, 118, 324, 134, 8); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 22px RHR, sans-serif';
+    ctx.fillText('☕ 今日菜單', 490, 146);
+    ctx.font = '700 17px RHR, sans-serif';
+    COFFEE_DRINKS.forEach((r, i) => ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 470, 178 + i * 26));
+  }
+}
