@@ -794,9 +794,11 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - **sfx（36-2）**：purr（低頻呼嚕）／nom（短聲兩下）
 
 - 36-0 ✅：計畫
-- 36-1 📋：資料+存檔/load＋dish 庫存＋黑板手上數
-- 36-2 📋：點貓＋#pet-menu（DOM/CSS/綁定）＋petCat/feedCat＋衰減/fx＋sfx purr/nom
-- 36-3 📋：drawCat 親密表情＋愛心＋進食
-- 36-4 📋：test/.pet36.mjs
-- 36-5 📋：字型 ?v=27
-- 36-6 📋：regression＋push＋livesmoke36
+- 36-1 ✅ 309b0dd：親密度資料(happy/petN/feedN)+料理庫存 dishes＋存檔/load＋黑板手上數
+- 36-2 ✅ fcee40e：點貓→#pet-menu（摸摸/餵料理）＋親密衰減＋愛心/進食 fx＋sfx purr/nom＋選單跟貓/Esc 收合
+- 36-3 ✅ ea8ab2f：drawCat 親密表情（≥60 開心/30~60 中性/<30 撇嘴）＋愛心粒子＋進食動畫（小盤+菜縮小+啃咬）
+- 36-4 ✅ 0d682b0：test/.pet36.mjs 10 項全過（點貓選單/摸摸/無菜/餵 rice/衰減/三表情 render/存檔/Esc）
+- 36-5 ✅ 2eb339f：字型重建 1394 glyphs（摸摸/餵料理/喵/呼嚕/親密…）＋?v=27
+- 36-6 ✅ bf0597c＋6244ab4：regression 9 套全過＋shots＋push 3ed19eb..6244ab4＋.livesmoke36 15 項全過（live 行為：點貓→摸摸→餵 rice→Esc）
+
+> 完成（2026-11-26）：寵物課正式有互動——房間點小貓→🤚 摸摸（親密 +8、呼嚕＋愛心）／🍽️ 餵料理（先煮菜才有、吃一道菜 +20 親密＋進食動畫）。親密隨時間下降，貓咪表情隨親密變（開心/中性/撇嘴）。下一輪候選：☕ 咖啡機小遊戲／🌸 花藝課互動。
