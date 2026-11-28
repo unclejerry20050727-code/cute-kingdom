@@ -1505,8 +1505,10 @@ function cookAction() {
     if (Cook.round >= 2) {
       const r = Cook.recipe;
       Game.money += r.coins;
-      Game.cook = Game.cook || { n: 0 };
+      Game.cook = Game.cook || { n: 0, dishes: { rice: 0, soup: 0, grill: 0 } };
       Game.cook.n += 1;
+      Game.cook.dishes = Game.cook.dishes || { rice: 0, soup: 0, grill: 0 }; /* 第三十六輪 36-1：料理庫存 */
+      Game.cook.dishes[r.id] = (Game.cook.dishes[r.id] || 0) + 1;
       saveGame(fullSave(Game.stage));
       Cook.state = 'result'; Cook.t = 0;
       setCookUI(`🎉 ${r.emoji} ${r.name}完成！+${r.coins} 元（目前共做 ${Game.cook.n} 道菜）`);
@@ -1624,7 +1626,11 @@ function renderCook(ctx, t) {
     ctx.fillStyle = '#FFF6E8'; ctx.font = '800 22px RHR, sans-serif';
     ctx.fillText('🍳 今日菜單', 490, 146);
     ctx.font = '700 17px RHR, sans-serif';
-    COOK_RECIPES.forEach((r, i) => ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 490, 178 + i * 26));
+    COOK_RECIPES.forEach((r, i) => {
+      ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 470, 178 + i * 26);
+      const dn = (Game.cook && Game.cook.dishes && Game.cook.dishes[r.id]) || 0; /* 36-1：手上數 */
+      if (dn > 0) { ctx.fillStyle = '#FFD98A'; ctx.textAlign = 'right'; ctx.fillText(`x${dn}`, 640, 178 + i * 26); ctx.fillStyle = '#FFF6E8'; ctx.textAlign = 'center'; }
+    });
   }
 }
 

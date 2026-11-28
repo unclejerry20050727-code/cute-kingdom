@@ -227,9 +227,9 @@ function beginGame(save, skipIntro) {
   };
   Game.fish = { caught: (save.fish && save.fish.caught) || 0 }; /* 第三十輪 30-4 */
   Game.pet = (save.pet && typeof save.pet.x === 'number' && hasCourse('pet'))
-    ? { x: save.pet.x, y: save.pet.y, walking: false }
-    : (hasCourse('pet') ? { x: 4.5, y: 5.5, walking: false } : null); /* 第三十輪 30-5：小貓（無存檔=玩家出生點旁） */
-  Game.cook = (save.cook && typeof save.cook.n === 'number') ? { n: save.cook.n } : null; /* 第三十五輪 35-1 */
+    ? { x: save.pet.x, y: save.pet.y, walking: false, happy: typeof save.pet.happy === 'number' ? save.pet.happy : 60, petN: save.pet.petN || 0, feedN: save.pet.feedN || 0 }
+    : (hasCourse('pet') ? { x: 4.5, y: 5.5, walking: false, happy: 60, petN: 0, feedN: 0 } : null); /* 第三十輪 30-5：小貓（無存檔=玩家出生點旁）；36-1：親密度 */
+  Game.cook = (save.cook && typeof save.cook.n === 'number') ? { n: save.cook.n, dishes: save.cook.dishes || { rice: 0, soup: 0, grill: 0 } } : null; /* 第三十五輪 35-1；36-1：料理庫存 */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -787,7 +787,7 @@ function confirmOrChangeSchool() {
   }
   /* 第三十輪 30-5：小貓隨寵物課出現/離開 */
   if (hasCourse('pet') && !Game.pet) {
-    Game.pet = { x: Game.player.x, y: Game.player.y, walking: false };
+    Game.pet = { x: Game.player.x, y: Game.player.y, walking: false, happy: 60, petN: 0, feedN: 0 }; /* 36-1：親密度初始化 */
     showToast('🐱 小貓來陪你囉~');
   } else if (!hasCourse('pet') && Game.pet) {
     Game.pet = null;
@@ -1824,8 +1824,8 @@ function fullSave(stage) {
     clock: Game.clock, /* 第二十八輪：時間 */
     school: Game.school, /* 第二十八輪：學校選課 */
     fish: { caught: Game.fish ? Game.fish.caught : 0 }, /* 第三十輪 30-4：釣魚紀錄 */
-    pet: Game.pet ? { x: +Game.pet.x.toFixed(3), y: +Game.pet.y.toFixed(3) } : null, /* 第三十輪 30-5：小貓位置 */
-    cook: Game.cook ? { n: Game.cook.n } : null, /* 第三十五輪 35-1：做菜數 */
+    pet: Game.pet ? { x: +Game.pet.x.toFixed(3), y: +Game.pet.y.toFixed(3), happy: Math.round(Game.pet.happy ?? 60), petN: Game.pet.petN || 0, feedN: Game.pet.feedN || 0 } : null, /* 第三十輪 30-5：小貓；36-1：親密/次數 */
+    cook: Game.cook ? { n: Game.cook.n, dishes: Game.cook.dishes || { rice: 0, soup: 0, grill: 0 } } : null, /* 第三十五輪 35-1：做菜數；36-1：料理庫存 */
   };
 }
 
