@@ -1886,3 +1886,84 @@ function renderCoffee(ctx, t) {
     COFFEE_DRINKS.forEach((r, i) => ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 470, 178 + i * 26));
   }
 }
+
+/* ══════════ 第三十八輪 38-1：花藝課狀態機（三段 timing：剪枝→綁束→裝飾） ══════════ */
+const FLOWER_BUNDLES = [
+  { id: 'rose', name: '玫瑰花束', emoji: '🌹', coins: 15, zone: 0.30, speed: 1.4, flowers: ['#E85A6A', '#E85A6A', '#E85A6A'] },
+  { id: 'mixed', name: '野花籃', emoji: '🌼', coins: 30, zone: 0.22, speed: 2.0, flowers: ['#E85A6A', '#FFF6E8', '#FFD98A'] },
+  { id: 'crown', name: '花冠', emoji: '🌸', coins: 50, zone: 0.15, speed: 2.6, flowers: ['#F5A8C0', '#FFF6E8', '#F5A8C0'] },
+];
+const FLOWER_STAGES = ['剪枝', '綁束', '裝飾'];
+let Bouquet = null;
+function bouquetNewStage(st) {
+  Bouquet.t = 0; Bouquet.stage = st;
+  Bouquet.mark = st === 0 ? 0 : 1; Bouquet.dir = 1;
+  Bouquet.speed = Bouquet.recipe.speed * Math.pow(1.2, st);
+  const zc = 0.15 + Math.random() * (0.7 - Bouquet.recipe.zone);
+  Bouquet.zone = { z0: Math.max(0.06, zc - Bouquet.recipe.zone / 2), z1: Math.min(0.94, zc + Bouquet.recipe.zone / 2) };
+}
+function startBouquet() {
+  if (Game.sub !== 'free') return;
+  if (!hasCourse('flower')) { showToast('💐 先上『花藝課』才能插花喔～'); sfx('buzz'); return; }
+  Bouquet = { state: 'menu', t: 0, recipe: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  setSub('flower'); setFlowerUI();
+  $('#screen-flower').classList.remove('hidden');
+  sfx('pop');
+}
+function exitBouquet() {
+  if (Bouquet) { Bouquet.state = 'menu'; Bouquet = null; }
+  $('#screen-flower').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setFlowerUI() {
+  const msg = $('#flower-msg'), act = $('#flower-act'), recs = $('#flower-recipes');
+  if (!Bouquet) return;
+  if (Bouquet.state === 'menu') {
+    msg.textContent = '今天想插什麼？（選花束）';
+    recs.classList.remove('hidden');
+    act.disabled = true; act.textContent = '🌸 選花束'; act.classList.remove('hot');
+  } else if (Bouquet.state === 'make') {
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot');
+    act.textContent = ['✂️ 剪！', '🎀 綁！', '✨ 裝飾！'][Bouquet.stage];
+    msg.textContent = Bouquet.stage === 0 ? `開始插 ${Bouquet.recipe.emoji} ${Bouquet.recipe.name}！三下：剪枝→綁束→裝飾～` : '把標記停在金黃區！';
+  } else {
+    recs.classList.add('hidden');
+    act.disabled = true; act.classList.remove('hot'); act.textContent = '🌸 完成';
+    msg.textContent = `🎉 ${Bouquet.recipe.name}完成！+${Bouquet.recipe.coins} 元（目前共做 ${Game.flower.n} 束）`;
+  }
+}
+function bouquetPick(id) {
+  if (!Bouquet || Bouquet.state !== 'menu') return;
+  Bouquet.recipe = FLOWER_BUNDLES.find(r => r.id === id);
+  if (!Bouquet.recipe) return;
+  Bouquet.state = 'make';
+  sfx('pop'); bouquetNewStage(0); setFlowerUI();
+}
+function bouquetAction() {
+  if (!Bouquet || Bouquet.state !== 'make') return;
+  if (Bouquet.mark >= Bouquet.zone.z0 && Bouquet.mark <= Bouquet.zone.z1) {
+    if (Bouquet.stage < 2) {
+      sfx('scissors'); showToast(['漂亮！接著綁束～', '漂亮！最後裝飾～'][Bouquet.stage]);
+      bouquetNewStage(Bouquet.stage + 1);
+    } else {
+      sfx('ding'); Game.money += Bouquet.recipe.coins;
+      if (!Game.flower) Game.flower = { n: 0 };
+      Game.flower.n += 1;
+      Bouquet.state = 'result'; Bouquet.t = 0;
+      saveGame(fullSave(Game.stage));
+    }
+  } else {
+    sfx('buzz');
+    showToast('💨 花枝折斷了…再來一次～');
+    Bouquet.state = 'menu';
+  }
+  setFlowerUI();
+}
+function updateBouquet(dt) {
+  if (!Bouquet || Bouquet.state !== 'make') return;
+  Bouquet.t += dt;
+  Bouquet.mark += Bouquet.dir * Bouquet.speed * dt;
+  if (Bouquet.mark >= 1) { Bouquet.mark = 1; Bouquet.dir = -1; }
+  if (Bouquet.mark <= 0) { Bouquet.mark = 0; Bouquet.dir = 1; }
+}

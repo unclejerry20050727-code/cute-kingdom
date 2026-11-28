@@ -1436,6 +1436,36 @@ function drawCoffeeMaker(ctx, tx, ty, o = {}) {
   ctx.globalAlpha = saved;
 }
 
+/* 第三十八輪 38-1：花架（木桌+花瓶+3朵） */
+function drawFlowerStand(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  /* 木桌（1×1 h24） */
+  isoBox(ctx, tx, ty, 1, 1, 0, 24, { top: '#D8B48C', right: '#B98A5C', left: '#C89B6A', lw: 2.4 });
+  const [vx, vy] = P(tx + 0.5, ty + 0.5, -24);
+  /* 花瓶 */
+  ctx.fillStyle = '#F5EFE2';
+  ctx.beginPath(); ctx.ellipse(vx, vy - 14, 9, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  /* 3 朵花（莖+5 花瓣） */
+  const cols = ['#E85A6A', '#FFD98A', '#F5A8C0'];
+  for (let i = 0; i < 3; i++) {
+    const fx = vx + (i - 1) * 9, fy = vy - 32 + Math.abs(i - 1) * 3;
+    ctx.strokeStyle = '#5F8A4C'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(vx, vy - 18); ctx.lineTo(fx, fy + 3); ctx.stroke();
+    for (let pI = 0; pI < 5; pI++) {
+      const a = pI * Math.PI * 2 / 5 + i * 0.5;
+      ctx.fillStyle = cols[i];
+      ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 4.2, fy + Math.sin(a) * 4.2, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#FFD98A';
+    ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 1, 1, o);
+  ctx.globalAlpha = saved;
+}
+
 /* ── 建造品項目錄（floor 類：w/d 為佔格、h 為高度、max 上限、block 是否擋路、layer:'floor' 貼地層） ── */
 const BUILD_ITEMS = {
   bed:     { name: '床',     tab: 'furniture', w: 2, d: 1, h: 30, max: 1, block: true,  draw: drawBed },
@@ -1457,6 +1487,7 @@ const BUILD_ITEMS = {
   stove:     { name: '爐子', tab: 'decor', w: 1, d: 1, h: 26, max: 2, block: true, needsCourse: 'cooking', draw: drawStove },
   /* 第三十輪 30-3：咖啡機（咖啡課解鎖） */
   coffee:    { name: '咖啡機', tab: 'decor', w: 1, d: 1, h: 36, max: 1, block: true, needsCourse: 'coffee', draw: drawCoffeeMaker },
+  flowerStand: { name: '花架', tab: 'decor', w: 1, d: 1, h: 24, max: 1, block: true, needsCourse: 'flower', draw: drawFlowerStand },
   /* 第九輪c：地飾（layer:'floor' 貼地層繪製） */
   rug:     { name: '地毯',   tab: 'floor', w: 2, d: 2, h: 6,  max: 2, block: false, layer: 'floor', draw: drawRug },
   doormat: { name: '門墊',   tab: 'floor', w: 1, d: 1, h: 3,  max: 1, block: false, layer: 'floor', draw: drawDoormat },

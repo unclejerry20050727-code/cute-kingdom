@@ -166,6 +166,10 @@ function sfx(name) {
       tone(145, t + 0.14, 0.05, { type: 'square', vol: 0.03, slideTo: 115 });
       tone(70, t, 0.32, { type: 'sawtooth', vol: 0.03, slideTo: 58 });
       break;
+    case 'scissors': /* 第三十八輪 38-1：剪刀咔嚓 */
+      tone(900, t, 0.04, { type: 'square', vol: 0.05, slideTo: 500 });
+      tone(700, t + 0.07, 0.04, { type: 'square', vol: 0.04, slideTo: 420 });
+      break;
   }
 }
 
