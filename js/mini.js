@@ -1967,3 +1967,115 @@ function updateBouquet(dt) {
   if (Bouquet.mark >= 1) { Bouquet.mark = 1; Bouquet.dir = -1; }
   if (Bouquet.mark <= 0) { Bouquet.mark = 0; Bouquet.dir = 1; }
 }
+
+/* ══════════ 第三十八輪 38-2：renderFlower——花藝教室場景 ══════════ */
+function renderFlower(ctx, t) {
+  /* 背景：淡粉牆＋木地板 */
+  ctx.fillStyle = '#F9ECEC'; ctx.fillRect(0, 0, 980, 430);
+  ctx.fillStyle = '#D3A87C'; ctx.fillRect(0, 430, 980, 130);
+  ctx.strokeStyle = 'rgba(138,90,59,0.25)'; ctx.lineWidth = 2;
+  for (let x = 60; x < 980; x += 96) { ctx.beginPath(); ctx.moveTo(x, 430); ctx.lineTo(x - 14, 560); ctx.stroke(); }
+  /* 牆上小窗＋海報＋置物架盆栽 */
+  ctx.fillStyle = '#BFE3F2'; roundRectPath(ctx, 120, 90, 120, 100, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(180, 90); ctx.lineTo(180, 190); ctx.moveTo(120, 140); ctx.lineTo(240, 140); ctx.stroke();
+  ctx.fillStyle = '#8FA8B8'; roundRectPath(ctx, 60, 240, 150, 110, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFF6F0'; ctx.font = '800 17px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🌸 花藝教室', 135, 268);
+  ctx.font = '700 13px RHR, sans-serif';
+  ctx.fillText('每日鮮花', 135, 296);
+  ctx.fillText('手綁花束', 135, 318);
+  ctx.fillStyle = '#C89B6A'; ctx.fillRect(300, 250, 180, 8); /* 置物架 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(300, 250, 180, 8);
+  for (let i = 0; i < 3; i++) { /* 架上盆栽 */
+    const sx = 330 + i * 55;
+    ctx.fillStyle = '#C87A5A'; ctx.beginPath(); ctx.moveTo(sx - 10, 250); ctx.lineTo(sx + 10, 250); ctx.lineTo(sx + 7, 234); ctx.lineTo(sx - 7, 234); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = ['#E85A6A', '#FFD98A', '#F5A8C0'][i];
+    for (let pI = 0; pI < 5; pI++) { const a = pI * Math.PI * 2 / 5; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * 3.6, 226 + Math.sin(a) * 3.6, 2.8, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(sx, 226, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const making = Bouquet && Bouquet.state === 'make';
+  const doneN = Bouquet ? (Bouquet.state === 'result' ? 3 : Bouquet.state === 'make' ? Bouquet.stage : 0) : 0;
+  /* 工作台（中右）+花瓶 */
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(690, 486, 130, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#B98A5C'; roundRectPath(ctx, 560, 330, 260, 156, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#D8B48C'; roundRectPath(ctx, 552, 322, 276, 16, 8); ctx.fill(); ctx.stroke();
+  /* 桌上小花剪＋花泥（裝飾） */
+  ctx.strokeStyle = '#8FA0AD'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(586, 316); ctx.lineTo(606, 300); ctx.moveTo(596, 316); ctx.lineTo(610, 296); ctx.stroke();
+  ctx.fillStyle = '#5F8A4C'; roundRectPath(ctx, 770, 300, 34, 22, 6); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  /* 中央花瓶（隨 stage 逐朵插花） */
+  const vx = 690, vy = 322;
+  const cols = (Bouquet && Bouquet.recipe) ? Bouquet.recipe.flowers : ['#E85A6A', '#FFF6E8', '#FFD98A'];
+  for (let i = 0; i < doneN; i++) { /* 花莖+花（扇形散開） */
+    const lean = (i - (doneN - 1) / 2) * 16;
+    const fx = vx + lean, fy = vy - 46 - (i === Math.floor(doneN / 2) ? 8 : 0);
+    ctx.strokeStyle = '#5F8A4C'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(vx, vy - 26); ctx.quadraticCurveTo(vx + lean * 0.4, vy - 36, fx, fy + 4); ctx.stroke();
+    ctx.fillStyle = cols[i];
+    for (let pI = 0; pI < 5; pI++) { const a = pI * Math.PI * 2 / 5 + i * 0.6; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 5.5, fy + Math.sin(a) * 5.5, 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+  ctx.fillStyle = '#F5EFE2'; ctx.beginPath(); ctx.ellipse(vx, vy - 16, 15, 18, 0, 0, Math.PI * 2); ctx.fill(); /* 花瓶 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(90,62,43,0.15)'; ctx.beginPath(); ctx.ellipse(vx, vy - 26, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
+  if (Bouquet && Bouquet.state === 'result') { /* 完成：粉蝴蝶結+閃光 */
+    ctx.fillStyle = '#F5A8C0';
+    ctx.beginPath(); ctx.ellipse(vx - 8, vy - 30, 7, 5, -0.5, 0, Math.PI * 2); ctx.ellipse(vx + 8, vy - 30, 7, 5, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#FFB84D';
+    for (let i = 0; i < 3; i++) { const a = t * 3 + i * Math.PI * 2 / 3, sx = vx + Math.cos(a) * 44, sy = vy - 40 + Math.sin(a) * 20; ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(2, -2); ctx.lineTo(7, 0); ctx.lineTo(2, 2); ctx.lineTo(0, 7); ctx.lineTo(-2, 2); ctx.lineTo(-7, 0); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  }
+
+  /* 主角（左，圍裙+草帽+粉蝴蝶結） */
+  const px = 292, py = 484 + Math.sin(t * 1.8) * 1.5, s = 1.15;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s });
+  ctx.save();
+  const acx = px + 2, aw = 34 * s;
+  ctx.fillStyle = '#F5EFE2'; roundRectPath(ctx, acx - aw / 2, py - 52 * s, aw, 46 * s, 7); ctx.fill(); /* 圍裙 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(acx - aw / 2 + 5, py - 28 * s); ctx.lineTo(acx + aw / 2 - 5, py - 28 * s); ctx.stroke();
+  const hx = px + 2, hy = py - 87 * s + 2;
+  ctx.fillStyle = '#E8C98A';
+  ctx.beginPath(); ctx.ellipse(hx, hy + 2, 24, 6, 0, 0, Math.PI * 2); ctx.fill(); /* 草帽帽簷 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#F2DCA8';
+  ctx.beginPath(); ctx.arc(hx, hy - 2, 13, Math.PI, 0); ctx.fill(); ctx.stroke(); /* 帽頂 */
+  ctx.fillStyle = '#F5A8C0'; ctx.beginPath(); ctx.arc(hx - 12, hy - 4, 3.4, 0, Math.PI * 2); ctx.fill(); /* 小蝴蝶結 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+
+  /* timing bar（make 狀態） */
+  if (making) {
+    const bx = 300, by = 148, bw = 380;
+    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Bouquet.zone.z0 * bw, by + 3, (Bouquet.zone.z1 - Bouquet.zone.z0) * bw, 20);
+    ctx.restore();
+    const mx = bx + Bouquet.mark * bw;
+    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
+    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${FLOWER_STAGES[Bouquet.stage]} ${Bouquet.stage + 1} / 3`, bx + bw + 14, by + 13);
+  }
+
+  /* 菜單黑板（menu 狀態） */
+  if (Bouquet && Bouquet.state === 'menu') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 316, 106, 348, 158, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#3E5E4E'; roundRectPath(ctx, 328, 118, 324, 134, 8); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 22px RHR, sans-serif';
+    ctx.fillText('🌸 今日花藝', 490, 146);
+    ctx.font = '700 17px RHR, sans-serif';
+    FLOWER_BUNDLES.forEach((r, i) => ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 470, 178 + i * 26));
+  }
+}

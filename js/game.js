@@ -114,6 +114,11 @@ function init() {
   const coffeeAct = $('#coffee-act');
   coffeeAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!coffeeAct.disabled) coffeeAction(); });
   document.querySelectorAll('#coffee-recipes .coffee-r').forEach(b => { b.onclick = () => coffeePick(b.dataset.id); });
+  /* 第三十八輪 38-2：花架按鈕 */
+  $('#flower-x').onclick = () => { sfx('back'); exitBouquet(); };
+  const flowerAct = $('#flower-act');
+  flowerAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!flowerAct.disabled) bouquetAction(); });
+  document.querySelectorAll('#flower-recipes .flower-r').forEach(b => { b.onclick = () => bouquetPick(b.dataset.id); });
   $('#pet-pet').onclick = () => petCat(); /* 36-2：摸摸小貓 */
   $('#pet-feed').onclick = () => { sfx('click'); showPetDishes(); }; /* 36-2：餵料理 */
   /* 第二十八輪：學校 */
