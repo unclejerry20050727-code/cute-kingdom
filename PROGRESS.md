@@ -874,7 +874,7 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 39-2 ✅ c2fd9b9：renderSport 體育場場景（天空+雲+太陽+遠山/紅跑道+白車道線+3跨欄+棋格終點/主角紅髮帶+號碼布/timing bar/菜單黑板/完成獎牌+紙屑）＋#screen-sport HTML/CSS/綁定
 - 39-3 ✅ e657170：test/.sport39.mjs 12項全過＋peek-build 擺飾卡 8→9
 - 39-4 ✅ 9f41900：字型重建 1430 glyphs＋?v=30
-- 39-5 ✅ 02639bc+e394c53：regression 12 套全過＋shots（v30）＋push c0e52f4..e394c53＋.livesmoke39（🔵 live 待部署：Actions runner 排隊中，已重跑 run 46219792957）
+- 39-5 ✅ 02639bc+e394c53：regression 12 套全過＋shots（v30）＋push c0e52f4..9e22fa5＋.livesmoke39 13項全過（live 行為：點跑道→起跑+過關+衝線→+30元→Esc；部署曾因 Actions runner 排隊延遲，重跑後通過）
 - 39-6：PROGRESS 完成記
 
-> 完成（2026-11-29）：體育課正式有小遊戲——房間點跑道→體育場，選賽事（100米衝刺15/110米跨欄30/4×100接力50），三段 timing（起跑→過關→衝線，每段更快）成功→次數+錢+存檔。主角紅髮帶+號碼布。本地 12 項＋regression 12 套全過；live 驗證待 GitHub Pages 部署（Actions runner 排隊）。
+> 完成（2026-11-29）：體育課正式有小遊戲——房間點跑道→體育場，選賽事（100米衝刺15/110米跨欄30/4×100接力50），三段 timing（起跑→過關→衝線，每段更快）成功→次數+錢+存檔。主角紅髮帶+號碼布。本地 12 項＋regression 12 套＋13 項 live 全過。體育課從速度效果升級為完整小遊戲。下一輪候選：🎵 舞蹈課音遊／🛠️ 商店/任務系統。
