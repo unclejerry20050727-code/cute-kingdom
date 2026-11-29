@@ -947,4 +947,7 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 42-2 ✅ db0dafd：#shop-furn 家具角 HTML/CSS
 - 42-3 ✅ a195a0d：test/.shop42.mjs 11項（初始/定義/建造面板3鎖/商店UI3項/買不起/買-60+存檔/重複買無效/買齊-290/解鎖可擺/✅鈕/關店）全過＋peek-build 擺飾卡 11→14＋regression 15 套全過（椅子/沙發家具課項目未受影響）
 - 42-4 ✅ b1ef204：字型重建 0 缺失 1444 glyphs＋?v=33
-- 42-5 📋：regression＋shots＋push＋livesmoke42＋PROGRESS
+- 42-5 ✅ 1d61ee9+3647e3f：regression 15 套全過＋shots（v33）＋push 37d0625..3647e3f＋.livesmoke42 13項全過（live 行為：開商店→買書架-80→存檔→關店）
+- 42-6：PROGRESS 完成記
+
+> 完成（2026-11-29）：麥當勞「家具角」上線——開商店（地圖麥當勞）→家具角 3 件：扶手椅60／書架80（3層彩書）／雙人沙發150，購買→扣錢+存檔→build tab 解鎖可擺（未買=灰卡🔒「麥當勞購買解鎖」）。⚠️首版撞名既有 chair/椅子、sofa/沙發（家具課），已改 armchair/loveseat 並加防回归檢查。小遊戲+任務賺錢→商店花錢的經營循環完成。本地 11 項＋regression 15 套＋13 項 live 全過。
