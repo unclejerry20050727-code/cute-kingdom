@@ -112,10 +112,10 @@ const nWall = await G(() => document.querySelectorAll('#build-items .build-item'
 check(`牆飾卡 7 張（實際 ${nWall}）`, nWall === 7);
 await shot('wall-cards');
 
-/* ── 5. 擺飾 tab：14 張卡（29-2 加黑板；30-2/30-3 加爐子/咖啡機；38-1 加花架；39-1 加跑道；40-1 加舞池地板；41-1 加任務看板；42-1 加扶手椅/書架/沙發），放盆栽 + 氣球 ── */
+/* ── 5. 擺飾 tab：15 張卡（29-2 加黑板；30-2/30-3 加爐子/咖啡機；38-1 加花架；39-1 加跑道；40-1 加舞池地板；41-1 加任務看板；42-1 加扶手椅/書架/沙發；43-1 加成就牆），放盆栽 + 氣球 ── */
 await page.click('.btab[data-tab="decor"]'); await ms(300);
 const nDeco = await G(() => document.querySelectorAll('#build-items .build-item').length);
-check(`擺飾卡 14 張（實際 ${nDeco}）`, nDeco === 14);
+check(`擺飾卡 15 張（實際 ${nDeco}）`, nDeco === 15);
 await shot('panel-decor');
 await placeItemByName('盆栽', 1.5, 3.5);
 check('放盆栽 → 5 件', (await G(() => Game.furniture.length)) === 5);
