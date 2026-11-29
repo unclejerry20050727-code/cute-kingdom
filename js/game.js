@@ -131,6 +131,7 @@ function init() {
   document.querySelectorAll('#dance-songs .dance-s').forEach(b => { b.onclick = () => dancePick(b.dataset.id); });
   /* 第四十一輪 41-1：任務看板按鈕 */
   $('#quest-x').onclick = () => { sfx('back'); exitQuests(); };
+  $('#award-x').onclick = () => { sfx('back'); exitAward(); }; /* 第四十三輪 43-1 */
   $('#pet-pet').onclick = () => petCat(); /* 36-2：摸摸小貓 */
   $('#pet-feed').onclick = () => { sfx('click'); showPetDishes(); }; /* 36-2：餵料理 */
   /* 第二十八輪：學校 */
@@ -534,6 +535,9 @@ function updateGame(dt) {
       updateDance(dt); /* 第四十輪 40-1：舞蹈 */
       break;
     case 'quest': { /* 第四十一輪 41-1：任務看板（純 UI，無世界更新） */
+      break;
+    }
+    case 'award': { /* 第四十三輪 43-1：成就牆（純 UI，無世界更新） */
       break;
     }
     case 'placing': {
@@ -1407,6 +1411,7 @@ function setupInput() {
       if (Game.sub === 'sport') { exitSport(); return; } /* 第三十九輪 39-1 */
       if (Game.sub === 'dance') { exitDance(); return; } /* 第四十輪 40-1 */
       if (Game.sub === 'quest') { exitQuests(); return; } /* 第四十一輪 41-1 */
+      if (Game.sub === 'award') { exitAward(); return; } /* 第四十三輪 43-1 */
       if (Game.sub === 'free' && !$('#pet-menu').classList.contains('hidden')) { closePetMenu(); return; } /* 36-2：收寵物選單 */
       if (Game.sub === 'placing') cancelPlacement();
       else if (!$('#build-panel').classList.contains('hidden')) closeBuildPanel();
@@ -1503,6 +1508,7 @@ function setupInput() {
           if (hitFurn === 'track') { startSport(); break; } /* 第三十九輪 39-1 */
           if (hitFurn === 'danceFloor') { startDance(); break; } /* 第四十輪 40-1 */
           if (hitFurn === 'questBoard') { startQuests(); break; } /* 第四十一輪 41-1 */
+          if (hitFurn === 'awardWall') { startAward(); break; } /* 第四十三輪 43-1 */
         }
         /* 第三十六輪 36-2：點小貓→寵物選單（點別處收合，點擊放行） */
         if (Game.pet) {

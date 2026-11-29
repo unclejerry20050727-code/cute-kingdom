@@ -2545,3 +2545,94 @@ function claimQuest(id) {
   showToast(`🎉 任務完成！+${q.reward} 元`);
   setQuestUI();
 }
+
+/* ══════════ 第四十三輪 43-1：成就牆（榮譽展示——純從既有狀態派生，無新存檔） ══════════ */
+const AWARD_STATS = {
+  furniture: () => `${Game.furniture.length} 件家具`,
+  cooking: () => `${(Game.cook && Game.cook.n) || 0} 道菜`,
+  fishing: () => `${(Game.fish && Game.fish.caught) || 0} 條魚`,
+  flower: () => `${(Game.flower && Game.flower.n) || 0} 束花`,
+  coffee: () => `${(Game.coffee && Game.coffee.n) || 0} 杯咖啡`,
+  sport: () => `${(Game.sport && Game.sport.n) || 0} 場比賽`,
+  pet: () => (Game.pet ? `小貓親密度 ${Math.round(Game.pet.happy ?? 60)}` : '還沒領小貓'),
+  dance: () => `${(Game.dance && Game.dance.n) || 0} 首歌`,
+};
+function awardTotal() {
+  const courses = (Game.school && Game.school.selected) || [];
+  const quests = (Game.quest && Game.quest.claimed) || [];
+  const shops = (Game.shop && Game.shop.bought) || [];
+  return courses.length + quests.length + shops.length;
+}
+function startAward() {
+  if (Game.sub !== 'free') return;
+  setSub('award'); setAwardUI();
+  $('#screen-award').classList.remove('hidden');
+  sfx('trophy');
+}
+function exitAward() {
+  $('#screen-award').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setAwardUI() {
+  const list = $('#award-list');
+  if (!list) return;
+  list.innerHTML = '';
+  const sel = (Game.school && Game.school.selected) || [];
+  /* 📚 課程：8 行（選課=✅+計數、未選=🔒） */
+  const sec1 = document.createElement('div');
+  sec1.className = 'award-section';
+  sec1.innerHTML = `<div class="award-title">📚 課程（${sel.length}/8 已選）</div>`;
+  for (const c of SCHOOL_COURSES) {
+    const on = sel.includes(c.id);
+    const row = document.createElement('div');
+    row.className = 'award-row' + (on ? '' : ' off');
+    row.innerHTML = `<span class="award-ic">${on ? '✅' : '🔒'}</span>
+      <span class="award-name">${c.emoji} ${c.name}</span>
+      <span class="award-val">${on ? AWARD_STATS[c.id]() : '未選'}</span>`;
+    sec1.appendChild(row);
+  }
+  list.appendChild(sec1);
+  /* 📋 任務：已領清單 */
+  const sec2 = document.createElement('div');
+  sec2.className = 'award-section';
+  const claimed = (Game.quest && Game.quest.claimed) || [];
+  sec2.innerHTML = `<div class="award-title">📋 任務看板（${claimed.length}/${QUESTS.length} 已領）</div>`;
+  if (!claimed.length) {
+    const empty = document.createElement('div');
+    empty.className = 'award-empty'; empty.textContent = '還沒領過任務——去任務看板看看吧！';
+    sec2.appendChild(empty);
+  }
+  for (const id of claimed) {
+    const q = QUESTS.find(x => x.id === id);
+    if (!q) continue;
+    const row = document.createElement('div');
+    row.className = 'award-row';
+    row.innerHTML = `<span class="award-ic">${q.icon}</span>
+      <span class="award-name">${q.name}</span>
+      <span class="award-val">+${q.reward} 元</span>`;
+    sec2.appendChild(row);
+  }
+  list.appendChild(sec2);
+  /* 🛒 商店：已買清單 */
+  const sec3 = document.createElement('div');
+  sec3.className = 'award-section';
+  const bought = (Game.shop && Game.shop.bought) || [];
+  sec3.innerHTML = `<div class="award-title">🛒 商店家具（${bought.length} 件已買）</div>`;
+  if (!bought.length) {
+    const empty = document.createElement('div');
+    empty.className = 'award-empty'; empty.textContent = '還沒買過家具——去麥當勞家具角逛逛！';
+    sec3.appendChild(empty);
+  }
+  for (const id of bought) {
+    const it = BUILD_ITEMS[id];
+    if (!it) continue;
+    const row = document.createElement('div');
+    row.className = 'award-row';
+    row.innerHTML = `<span class="award-ic">🛍️</span>
+      <span class="award-name">${it.name}</span>
+      <span class="award-val">${SHOP_FURN[id]} 元</span>`;
+    sec3.appendChild(row);
+  }
+  list.appendChild(sec3);
+  $('#award-msg').textContent = `🏆 成就牆——總榮譽 ${awardTotal()} 項（選課+領獎+購買）`;
+}

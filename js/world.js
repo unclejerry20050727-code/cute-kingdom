@@ -1625,6 +1625,37 @@ function drawLoveseat(ctx, tx, ty, o = {}) {
   ctx.globalAlpha = saved;
 }
 
+/* 第四十三輪 43-1：成就牆（2×1 木腳+金框+3 金杯+金星，點開榮譽面板） */
+function drawAwardWall(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  /* 兩木腳 */
+  for (const lx of [tx + 0.12, tx + 1.5]) {
+    isoBox(ctx, lx, ty + 0.3, 0.2, 0.4, 0, 12, { top: '#8A5A3B', right: '#6E452C', left: '#7C4E33', lw: 1.8 });
+  }
+  /* 金框展示板（2×1 h6 @z12，頂面 z-18） */
+  isoBox(ctx, tx, ty, 2, 1, 12, 6, { top: '#F6C445', right: '#C8952F', left: '#DAA53D', lw: 2.4 });
+  /* 3 座金杯（底座/柱/杯） */
+  for (const f of [0.28, 0.5, 0.72]) {
+    isoBox(ctx, tx + f - 0.09, ty + 0.3, 0.18, 0.18, 18, 3, { top: '#E8B830', right: '#B07E1E', left: '#C08E26', lw: 1.4 });
+    isoBox(ctx, tx + f - 0.04, ty + 0.35, 0.08, 0.08, 21, 3, { top: '#F0C040', right: '#B8862A', left: '#C89430', lw: 1.2 });
+    isoBox(ctx, tx + f - 0.12, ty + 0.27, 0.24, 0.24, 24, 4, { top: '#FFD75E', right: '#C8952F', left: '#DAA53D', lw: 1.4 });
+  }
+  /* 金星（板面前緣） */
+  const [sx, sy] = P(tx + 1, ty + 0.14, -18);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 === 0 ? 7.5 : 3.4;
+    const px = sx + Math.cos(a) * rr, py = sy + Math.sin(a) * rr * 0.82;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#FFC93C'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 2, 1, o);
+  ctx.globalAlpha = saved;
+}
+
 /* ── 建造品項目錄（floor 類：w/d 為佔格、h 為高度、max 上限、block 是否擋路、layer:'floor' 貼地層） ── */
 const BUILD_ITEMS = {
   bed:     { name: '床',     tab: 'furniture', w: 2, d: 1, h: 30, max: 1, block: true,  draw: drawBed },
@@ -1653,6 +1684,7 @@ const BUILD_ITEMS = {
   armchair:  { name: '扶手椅', tab: 'decor', w: 1, d: 1, h: 22, max: 2, block: true, needsShop: 'armchair', draw: drawArmchair },
   bookshelf: { name: '書架', tab: 'decor', w: 1, d: 1, h: 34, max: 2, block: true, needsShop: 'bookshelf', draw: drawBookshelf },
   loveseat:  { name: '雙人沙發', tab: 'decor', w: 2, d: 1, h: 16, max: 1, block: true, needsShop: 'loveseat', draw: drawLoveseat },
+  awardWall: { name: '成就牆', tab: 'decor', w: 2, d: 1, h: 18, max: 1, block: true, draw: drawAwardWall },
   /* 第九輪c：地飾（layer:'floor' 貼地層繪製） */
   rug:     { name: '地毯',   tab: 'floor', w: 2, d: 2, h: 6,  max: 2, block: false, layer: 'floor', draw: drawRug },
   doormat: { name: '門墊',   tab: 'floor', w: 1, d: 1, h: 3,  max: 1, block: false, layer: 'floor', draw: drawDoormat },

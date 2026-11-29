@@ -114,6 +114,12 @@ function sfx(name) {
       tone(1319, t, 0.08, { type: 'triangle', vol: 0.07, release: 0.15 });
       tone(1760, t + 0.01, 0.06, { type: 'sine', vol: 0.03, release: 0.12 });
       break;
+    case 'trophy': /* 第四十三輪 43-1：開成就牆（上行琶音+金鈴） */
+      tone(523, t, 0.09, { type: 'triangle', vol: 0.06, release: 0.1 });
+      tone(659, t + 0.09, 0.09, { type: 'triangle', vol: 0.06, release: 0.1 });
+      tone(784, t + 0.18, 0.14, { type: 'triangle', vol: 0.07, release: 0.2 });
+      tone(1568, t + 0.2, 0.1, { type: 'sine', vol: 0.03, release: 0.18 });
+      break;
     case 'buzz':
       tone(140, t, 0.16, { type: 'square', vol: 0.04, release: 0.14 });
       tone(110, t + 0.02, 0.14, { type: 'sawtooth', vol: 0.03, release: 0.12 });
