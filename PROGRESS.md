@@ -996,3 +996,27 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 > **第四十四輪完成 ✅**（2026-11-29）：小遊戲場景渲染 bug 修復——renderGame 漏 coffee/flower/sport/dance 4 分支（37-2/38-2/39-2/40-2 的 render 函數是 dead code→canvas 掉進 drawRoom 畫房間，玩家看不到場景與 timing 棒子只能盲按，13 套 regression 全過的盲點＝沒驗「canvas 真畫了場景」）。修復：4 分支補上（同 cook 模式）。驗證：.scene44 12 項 before/after 實證（修前 4 遊戲畫房間 [232,206,169]、修後場景背景色精確匹配+棒子 9/9）＋regression 17 套全 PASS＋.livesmoke44 live PASS。教訓：**場景類功能回歸要加 canvas 像素檢查**（已寫入 ROADMAP 慣例）。
 >
 > 下一輪候選（依 ROADMAP）：1. 🌗 日夜／天氣循環 2. 📸 拍照分享 3. 🎪 節慶活動
+---
+## 第四十五輪：日/夜與天氣循環 🌗（ROADMAP 項目 1）
+
+### 背景
+ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分鐘、#clock-badge、存檔）——本輪在其上疊：時間段天色/燈光 + 天氣狀態 + 窗景變化 + 小任務掛鉤。
+
+### 設計
+- **時間段**（依 Game.clock.hour）：黎明 05-08 / 白天 08-17 / 黃昏 17-20 / 夜晚 20-05
+- **天氣**：sunny ☀️ 50% / cloudy ⛅ 30% / rainy 🌧️ 20%，每天 0:00 抽一次；新遊戲首日固定 sunny
+- **視覺**：
+  - 窗景：天空色按 時段×天氣（白天 sunny＝原色 #CBE9F8 不變，回歸安全）；夜晚太陽位變月亮＋星星；cloudy/rainy 灰雲＋動畫雨絲
+  - 房間：全場景半透明疊色（黎明暖橙 0.10 / 黃昏橙 0.13 / 夜晚藍 0.24 / 雨夜 0.30 / 白天 0）
+  - 地圖（戶外）：雨天雨絲＋陰暗、夜晚陰暗
+- **HUD**：#clock-badge 加天氣 emoji（🕐 1/1 08:00 ☀️）
+- **任務掛鉤**：QUESTS + rain1「窗邊聽雨」（在家聽雨 3 小時 → +30），Game.wx.rainH 整點計數（rainy 且玩家在房間）
+- **存檔**：fullSave + weather + wx（舊存檔預設 sunny / 0）
+- quest41 測試 8 張卡 → 9 張
+
+### 子步驟
+- [x] 45-0 計劃（本節）
+- [ ] 45-1 核心：world.js（DAYLIGHT_PHASES/updateDaylight/窗景星空雨絲）+ game.js（WEATHERS/午夜抽天氣/rainH 計數/badge emoji/renderGame 疊色/地圖雨/fullSave）+ mini.js（rain1 任務）+ quest41 9 張
+- [ ] 45-2 test/.daylight45.mjs（4 時段×天氣 palette+canvas 像素：窗景天際/房間疊色/雨像素/午夜抽卡/rainH/badge/存檔/pageErr）+ 回歸 18 套
+- [ ] 45-3 字型重建（新 CJK）+ v=35
+- [ ] 45-4 發布：shots + push + .livesmoke45 + PROGRESS
