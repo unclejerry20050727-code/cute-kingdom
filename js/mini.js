@@ -2177,3 +2177,107 @@ function updateSport(dt) {
   if (Runner.mark >= 1) { Runner.mark = 1; Runner.dir = -1; }
   if (Runner.mark <= 0) { Runner.mark = 0; Runner.dir = 1; }
 }
+
+/* ══════════ 第三十九輪 39-2：renderSport——體育場場景 ══════════ */
+function renderSport(ctx, t) {
+  /* 背景：天空+太陽+雲+遠山 */
+  ctx.fillStyle = '#CFE8F5'; ctx.fillRect(0, 0, 980, 430);
+  ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(880, 90, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const [cx, cy, s] of [[180, 100, 1], [420, 70, 0.8], [650, 120, 0.65]]) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 34 * s, 13 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 22 * s, cy + 4 * s, 26 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 24 * s, cy + 5 * s, 24 * s, 10 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#8FBE7A';
+  ctx.beginPath(); ctx.moveTo(0, 430);
+  ctx.quadraticCurveTo(140, 360, 300, 424);
+  ctx.quadraticCurveTo(470, 370, 640, 426);
+  ctx.quadraticCurveTo(810, 366, 980, 428);
+  ctx.lineTo(980, 430); ctx.closePath(); ctx.fill();
+  /* 地面：草地+紅跑道+白線 */
+  ctx.fillStyle = '#7DB86A'; ctx.fillRect(0, 430, 980, 130);
+  ctx.fillStyle = '#D86A5A'; ctx.fillRect(0, 452, 980, 92);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([14, 10]);
+  for (const y of [483, 514]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(980, y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 452); ctx.lineTo(980, 452); ctx.moveTo(0, 544); ctx.lineTo(980, 544); ctx.stroke();
+  /* 3 跨欄（中車道） */
+  for (let i = 0; i < 3; i++) {
+    const hx = 330 + i * 180, hy = 512;
+    ctx.strokeStyle = '#F5F0E8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hx - 14, hy); ctx.lineTo(hx, hy - 30); ctx.lineTo(hx + 14, hy); ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(hx - 12, hy - 24); ctx.lineTo(hx + 12, hy - 24); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(hx - 12, hy - 24); ctx.lineTo(hx + 12, hy - 24); ctx.stroke();
+  }
+  /* 終點棋格（右） */
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
+    ctx.fillStyle = (r + c) % 2 ? '#3A3A44' : '#F5F0E8';
+    ctx.fillRect(906 + c * 10, 456 + r * 21, 10, 21);
+  }
+
+  /* 主角（左，運動服：紅髮帶+號碼布） */
+  const px = 190, py = 500 + Math.sin(t * 1.8) * 1.5, s = 1.15;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s });
+  ctx.save();
+  const hx = px + 2, hy = py - 87 * s + 2;
+  ctx.fillStyle = '#E85A6A'; roundRectPath(ctx, hx - 15, hy - 6, 30, 7, 3); ctx.fill(); /* 髮帶 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#FFF8F0'; roundRectPath(ctx, px - 11, py - 58 * s, 22, 18, 3); ctx.fill(); /* 號碼布 */
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = '#E85A6A'; ctx.font = '800 12px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('7', px, py - 48 * s);
+  ctx.restore();
+
+  /* 完成：獎牌+紙屑 */
+  if (Runner && Runner.state === 'result') {
+    const mx = px, my = py - 40 * s;
+    ctx.fillStyle = '#E85A6A'; ctx.beginPath(); ctx.moveTo(mx - 8, my - 18); ctx.lineTo(mx, my - 6); ctx.lineTo(mx + 8, my - 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#C89B4A'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#C89B4A'; ctx.font = '800 10px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('1', mx, my + 1);
+    ctx.fillStyle = '#FFB84D';
+    for (let i = 0; i < 3; i++) {
+      const a = t * 3 + i * Math.PI * 2 / 3, sx = px + Math.cos(a) * 44, sy = py - 60 + Math.sin(a) * 20;
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(2, -2); ctx.lineTo(7, 0); ctx.lineTo(2, 2); ctx.lineTo(0, 7); ctx.lineTo(-2, 2); ctx.lineTo(-7, 0); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* timing bar（make 狀態） */
+  if (Runner && Runner.state === 'make') {
+    const bx = 300, by = 148, bw = 380;
+    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Runner.zone.z0 * bw, by + 3, (Runner.zone.z1 - Runner.zone.z0) * bw, 20);
+    ctx.restore();
+    const mx = bx + Runner.mark * bw;
+    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
+    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${Runner.ev.stages[Runner.stage]} ${Runner.stage + 1} / 3`, bx + bw + 14, by + 13);
+  }
+
+  /* 菜單黑板（menu 狀態） */
+  if (Runner && Runner.state === 'menu') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 316, 106, 348, 158, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#3E5E4E'; roundRectPath(ctx, 328, 118, 324, 134, 8); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 22px RHR, sans-serif';
+    ctx.fillText('🏃 今日體育', 490, 146);
+    ctx.font = '700 17px RHR, sans-serif';
+    SPRINT_EVENTS.forEach((e, i) => ctx.fillText(`${e.emoji} ${e.name} — ${e.coins} 元`, 470, 178 + i * 26));
+  }
+}
