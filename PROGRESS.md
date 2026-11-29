@@ -945,6 +945,6 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 42-0 ✅ becb978：計畫
 - 42-1 ✅ c2ab8b2+修正：3 商店家具（armchair 扶手椅60/bookshelf 書架80/loveseat 雙人沙發150；drawArmchair/drawBookshelf(3層彩書)/drawLoveseat）＋BUILD_ITEMS needsShop門控＋floorCard 商店鎖定＋SHOP_FURN/fillShopFurn/buyShopFurn＋load/fullSave Game.shop.bought（⚠️首版 chair/sofa 與家具課衝突，改名修正）
 - 42-2 ✅ db0dafd：#shop-furn 家具角 HTML/CSS
-- 42-3 📋：test/.shop42.mjs
-- 42-4 📋：字型 ?v=33
+- 42-3 ✅ a195a0d：test/.shop42.mjs 11項（初始/定義/建造面板3鎖/商店UI3項/買不起/買-60+存檔/重複買無效/買齊-290/解鎖可擺/✅鈕/關店）全過＋peek-build 擺飾卡 11→14＋regression 15 套全過（椅子/沙發家具課項目未受影響）
+- 42-4 ✅ b1ef204：字型重建 0 缺失 1444 glyphs＋?v=33
 - 42-5 📋：regression＋shots＋push＋livesmoke42＋PROGRESS
