@@ -636,6 +636,18 @@ body {
 /* 第十三輪b：關卡選擇 */
 .shop-levels { margin-top: 16px; }
 .shop-levels-title { font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+
+/* 第四十二輪：麥當勞家具角 */
+.shop-furn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.shop-furn-item {
+  background: #FBEEDD;
+  border: 3px solid #D9B992;
+  border-radius: 26px 14px 22px 14px / 14px 22px 14px 26px;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 6px; gap: 2px;
+}
+.shop-furn-item canvas { width: 84px; height: 72px; }
+.shop-furn-name { font-size: 17px; font-weight: 800; color: var(--ink); }
 .level-list { display: flex; gap: 8px; }
 .level-card {
   flex: 1;
