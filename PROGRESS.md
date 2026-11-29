@@ -896,8 +896,11 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - **release（40-5）**：regression 13 套＋shots＋push＋.livesmoke40＋PROGRESS
 
 - 40-0 ✅：計畫
-- 40-1 📋：danceFloor 家具+drawDanceFloor＋Dancer 狀態機＋game.js 點地板入口/case dance/Esc/load/fullSave＋sfx clap
-- 40-2 📋：renderDance 舞池場景＋#screen-dance HTML/CSS/綁定
-- 40-3 📋：test/.dance40.mjs
-- 40-4 📋：字型 ?v=31
-- 40-5 📋：regression＋shots＋push＋livesmoke40＋PROGRESS
+- 40-1 ✅ 7058b07：danceFloor 家具+drawDanceFloor（2×2 棋格+2音箱+迪斯科球）＋Dancer 狀態機（DANCE_SONGS 3首歌/三段timing拍點/舞步/收尾 每段×1.2/加錢存檔）＋game.js 點地板入口/case dance/Esc/load/fullSave＋sfx clap
+- 40-2 ✅ df51f23：renderDance 舞池場景（紫牆+大鏡子+迪斯科球+彩色射燈+漂浮音符/棋格舞池/主角 pose=dance 跳舞+拍點脈衝圈/timing bar/菜單黑板/完成彩紙+PERFECT）＋#screen-dance HTML/CSS/綁定
+- 40-3 ✅ 2913315：test/.dance40.mjs 12項全過＋peek-build 擺飾卡 9→10
+- 40-4 ✅ 2918d53：字型重建 1437 glyphs＋?v=31（fontenv 被系統清→重建 venv）
+- 40-5 ✅ 91386c6+4c09200：regression 13 套全過＋shots（v31）＋push 8ad5329..4c09200＋.livesmoke40 13項全過（live 行為：點地板→拍點+舞步+收尾→+30元→Esc）
+- 40-6：PROGRESS 完成記
+
+> 完成（2026-11-29）：跳舞課正式有小遊戲——房間點舞池地板→舞池（迪斯科球+射燈+鏡子+音符），選歌曲（waltz 15/莎莎 30/街舞 50），三段 timing（拍點→舞步→收尾，每段更快）成功→次數+錢+存檔。主角用 pose=dance 真的在跳。本地 12 項＋regression 13 套＋13 項 live 全過。**至此 8 門課全部有互動內容（6 小遊戲＋1 互動＋1 特效）。** 下一輪候選：🛠️ 商店/任務系統。
