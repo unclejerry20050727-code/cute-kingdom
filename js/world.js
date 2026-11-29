@@ -1543,6 +1543,30 @@ function drawDanceFloor(ctx, tx, ty, o = {}) {
   ctx.globalAlpha = saved;
 }
 
+/* 第四十一輪 41-1：任務看板（2×1 木腳+白板+紙條+紅圖釘） */
+function drawQuestBoard(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  /* 兩木腳 */
+  for (const lx of [tx + 0.12, tx + 1.5]) {
+    isoBox(ctx, lx, ty + 0.3, 0.2, 0.4, 0, 12, { top: '#8A5A3B', right: '#6E452C', left: '#7C4E33', lw: 1.8 });
+  }
+  /* 白板（2×1 h6 @z12，頂面 z-18） */
+  isoBox(ctx, tx, ty, 2, 1, 12, 6, { top: '#FFFBF0', right: '#B98A5C', left: '#C89A6C', lw: 2.4 });
+  /* 紙條文字線 */
+  ctx.strokeStyle = 'rgba(90,62,43,0.4)'; ctx.lineWidth = 2;
+  for (const f of [0.28, 0.5, 0.72]) {
+    const [ax, ay] = P(tx + 0.22, ty + f, -18), [bx, by] = P(tx + 1.78, ty + f, -18);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  }
+  /* 紅圖釘 */
+  const [px2, py2] = P(tx + 1, ty + 0.16, -18);
+  ctx.fillStyle = '#E85A6A'; ctx.beginPath(); ctx.arc(px2, py2, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 2, 1, o);
+  ctx.globalAlpha = saved;
+}
+
 /* ── 建造品項目錄（floor 類：w/d 為佔格、h 為高度、max 上限、block 是否擋路、layer:'floor' 貼地層） ── */
 const BUILD_ITEMS = {
   bed:     { name: '床',     tab: 'furniture', w: 2, d: 1, h: 30, max: 1, block: true,  draw: drawBed },
@@ -1567,6 +1591,7 @@ const BUILD_ITEMS = {
   flowerStand: { name: '花架', tab: 'decor', w: 1, d: 1, h: 24, max: 1, block: true, needsCourse: 'flower', draw: drawFlowerStand },
   track:     { name: '跑道', tab: 'decor', w: 2, d: 1, h: 10, max: 1, block: true, needsCourse: 'sport', draw: drawTrack },
   danceFloor: { name: '舞池地板', tab: 'decor', w: 2, d: 2, h: 8, max: 1, block: true, needsCourse: 'dance', draw: drawDanceFloor },
+  questBoard: { name: '任務看板', tab: 'decor', w: 2, d: 1, h: 18, max: 1, block: true, draw: drawQuestBoard },
   /* 第九輪c：地飾（layer:'floor' 貼地層繪製） */
   rug:     { name: '地毯',   tab: 'floor', w: 2, d: 2, h: 6,  max: 2, block: false, layer: 'floor', draw: drawRug },
   doormat: { name: '門墊',   tab: 'floor', w: 1, d: 1, h: 3,  max: 1, block: false, layer: 'floor', draw: drawDoormat },

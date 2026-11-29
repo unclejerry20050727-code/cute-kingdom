@@ -2476,3 +2476,72 @@ function renderDance(ctx, t) {
     DANCE_SONGS.forEach((sg, i) => ctx.fillText(`${sg.emoji} ${sg.name} — ${sg.coins} 元`, 470, 178 + i * 26));
   }
 }
+
+/* ══════════ 第四十一輪 41-1：小鎮任務看板（8 個一次性任務，全用現有計數器） ══════════ */
+const QUESTS = [
+  { id: 'build3', icon: '🪑', name: '小擺家', desc: '擺放 3 件家具', need: 3, reward: 50, get: () => Game.furniture.length },
+  { id: 'fish1', icon: '🎣', name: '初出茅廬', desc: '釣到 1 條魚', need: 1, reward: 20, get: () => (Game.fish && Game.fish.caught) || 0 },
+  { id: 'cook1', icon: '🍳', name: '初級料理師', desc: '做出 1 道菜', need: 1, reward: 25, get: () => (Game.cook && Game.cook.n) || 0 },
+  { id: 'coffee1', icon: '☕', name: '咖啡師首秀', desc: '做出 1 杯咖啡', need: 1, reward: 30, get: () => (Game.coffee && Game.coffee.n) || 0 },
+  { id: 'flower1', icon: '🌸', name: '花藝師初登場', desc: '插出 1 束花', need: 1, reward: 30, get: () => (Game.flower && Game.flower.n) || 0 },
+  { id: 'sport1', icon: '⚽', name: '田徑新秀', desc: '完成 1 場比賽', need: 1, reward: 35, get: () => (Game.sport && Game.sport.n) || 0 },
+  { id: 'dance1', icon: '💃', name: '新舞林', desc: '跳完 1 首歌', need: 1, reward: 35, get: () => (Game.dance && Game.dance.n) || 0 },
+  { id: 'pet3', icon: '🐾', name: '貼心小主人', desc: '摸摸小貓 3 次', need: 3, reward: 40, get: () => (Game.pet && Game.pet.petN) || 0 },
+];
+function questClaimed(id) { return !!(Game.quest && Game.quest.claimed && Game.quest.claimed.includes(id)); }
+function startQuests() {
+  if (Game.sub !== 'free') return;
+  setSub('quest'); setQuestUI();
+  $('#screen-quest').classList.remove('hidden');
+  sfx('pop');
+}
+function exitQuests() {
+  $('#screen-quest').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setQuestUI() {
+  const list = $('#quest-list');
+  if (!list) return;
+  list.innerHTML = '';
+  for (const q of QUESTS) {
+    const prog = Math.min(q.get(), q.need);
+    const claimed = questClaimed(q.id);
+    const ready = !claimed && prog >= q.need;
+    const card = document.createElement('div');
+    card.className = 'quest-card' + (claimed ? ' claimed' : '') + (ready ? ' ready' : '');
+    card.innerHTML = `<div class="quest-ic">${q.icon}</div>
+      <div class="quest-body">
+        <div class="quest-name">${q.name} <span class="quest-reward">+${q.reward} 元</span></div>
+        <div class="quest-desc">${q.desc} · <b>${prog} / ${q.need}</b></div>
+      </div>`;
+    if (claimed) {
+      const done = document.createElement('div');
+      done.className = 'quest-done'; done.textContent = '✅';
+      card.appendChild(done);
+    } else if (ready) {
+      const btn = document.createElement('button');
+      btn.className = 'quest-claim'; btn.textContent = '領獎';
+      btn.onclick = () => claimQuest(q.id);
+      card.appendChild(btn);
+    } else {
+      const lock = document.createElement('div');
+      lock.className = 'quest-lock'; lock.textContent = '🔒';
+      card.appendChild(lock);
+    }
+    list.appendChild(card);
+  }
+  const left = QUESTS.filter(q => !questClaimed(q.id)).length;
+  $('#quest-msg').textContent = `📋 小鎮任務看板——完成任務賺零用錢（還有 ${left} 個）`;
+}
+function claimQuest(id) {
+  const q = QUESTS.find(x => x.id === id);
+  if (!q || questClaimed(id)) return;
+  if (q.get() < q.need) return;
+  Game.money += q.reward;
+  if (!Game.quest) Game.quest = { claimed: [] };
+  Game.quest.claimed.push(id);
+  saveGame(fullSave(Game.stage));
+  sfx('ding');
+  showToast(`🎉 任務完成！+${q.reward} 元`);
+  setQuestUI();
+}

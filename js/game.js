@@ -129,6 +129,8 @@ function init() {
   const danceAct = $('#dance-act');
   danceAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!danceAct.disabled) danceAction(); });
   document.querySelectorAll('#dance-songs .dance-s').forEach(b => { b.onclick = () => dancePick(b.dataset.id); });
+  /* 第四十一輪 41-1：任務看板按鈕 */
+  $('#quest-x').onclick = () => { sfx('back'); exitQuests(); };
   $('#pet-pet').onclick = () => petCat(); /* 36-2：摸摸小貓 */
   $('#pet-feed').onclick = () => { sfx('click'); showPetDishes(); }; /* 36-2：餵料理 */
   /* 第二十八輪：學校 */
@@ -256,6 +258,7 @@ function beginGame(save, skipIntro) {
   Game.flower = (save.flower && typeof save.flower.n === 'number') ? { n: save.flower.n } : null; /* 第三十八輪 38-1 */
   Game.sport = (save.sport && typeof save.sport.n === 'number') ? { n: save.sport.n } : null; /* 第三十九輪 39-1 */
   Game.dance = (save.dance && typeof save.dance.n === 'number') ? { n: save.dance.n } : null; /* 第四十輪 40-1 */
+  Game.quest = save.quest && Array.isArray(save.quest.claimed) ? { claimed: save.quest.claimed.filter(x => typeof x === 'string') } : null; /* 第四十一輪 41-1 */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -529,6 +532,9 @@ function updateGame(dt) {
     case 'dance':
       updateDance(dt); /* 第四十輪 40-1：舞蹈 */
       break;
+    case 'quest': { /* 第四十一輪 41-1：任務看板（純 UI，無世界更新） */
+      break;
+    }
     case 'placing': {
       const pl = Game.placement;
       if (!pl) break;
@@ -1354,6 +1360,7 @@ function setupInput() {
       if (Game.sub === 'flower') { exitBouquet(); return; } /* 第三十八輪 38-1 */
       if (Game.sub === 'sport') { exitSport(); return; } /* 第三十九輪 39-1 */
       if (Game.sub === 'dance') { exitDance(); return; } /* 第四十輪 40-1 */
+      if (Game.sub === 'quest') { exitQuests(); return; } /* 第四十一輪 41-1 */
       if (Game.sub === 'free' && !$('#pet-menu').classList.contains('hidden')) { closePetMenu(); return; } /* 36-2：收寵物選單 */
       if (Game.sub === 'placing') cancelPlacement();
       else if (!$('#build-panel').classList.contains('hidden')) closeBuildPanel();
@@ -1449,6 +1456,7 @@ function setupInput() {
           if (hitFurn === 'flowerStand') { startBouquet(); break; } /* 第三十八輪 38-1 */
           if (hitFurn === 'track') { startSport(); break; } /* 第三十九輪 39-1 */
           if (hitFurn === 'danceFloor') { startDance(); break; } /* 第四十輪 40-1 */
+          if (hitFurn === 'questBoard') { startQuests(); break; } /* 第四十一輪 41-1 */
         }
         /* 第三十六輪 36-2：點小貓→寵物選單（點別處收合，點擊放行） */
         if (Game.pet) {
@@ -1955,6 +1963,7 @@ function fullSave(stage) {
     flower: Game.flower ? { n: Game.flower.n } : null, /* 第三十八輪 38-1：做束數 */
     sport: Game.sport ? { n: Game.sport.n } : null, /* 第三十九輪 39-1：跑次數 */
     dance: Game.dance ? { n: Game.dance.n } : null, /* 第四十輪 40-1：跳舞數 */
+    quest: Game.quest && Game.quest.claimed.length ? { claimed: Game.quest.claimed } : null, /* 第四十一輪 41-1：已領任務 */
   };
 }
 
