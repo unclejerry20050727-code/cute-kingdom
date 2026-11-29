@@ -2088,3 +2088,92 @@ function renderFlower(ctx, t) {
     FLOWER_BUNDLES.forEach((r, i) => ctx.fillText(`${r.emoji} ${r.name} — ${r.coins} 元`, 470, 178 + i * 26));
   }
 }
+
+/* ══════════ 第三十九輪 39-1：體育課狀態機（三段 timing：起跑/過關/衝線） ══════════ */
+const SPRINT_EVENTS = [
+  { id: 'dash', name: '100米衝刺', emoji: '🏃', coins: 15, zone: 0.30, speed: 1.4, stages: ['🚦 反應起跑', '💨 加速衝刺', '🏁 衝線！'] },
+  { id: 'hurdle', name: '110米跨欄', emoji: '🤸', coins: 30, zone: 0.22, speed: 2.0, stages: ['🚦 反應起跑', '🤸 跨越欄架', '🏁 衝線！'] },
+  { id: 'relay', name: '4×100接力', emoji: '🏅', coins: 50, zone: 0.15, speed: 2.6, stages: ['🚦 反應起跑', '🤚 傳棒交接', '🏁 衝線！'] },
+];
+let Runner = null;
+function runnerNewStage(st) {
+  Runner.t = 0; Runner.stage = st;
+  Runner.mark = st === 0 ? 0 : 1; Runner.dir = 1;
+  Runner.speed = Runner.ev.speed * Math.pow(1.2, st);
+  const zc = 0.15 + Math.random() * (0.7 - Runner.ev.zone);
+  Runner.zone = { z0: Math.max(0.06, zc - Runner.ev.zone / 2), z1: Math.min(0.94, zc + Runner.ev.zone / 2) };
+}
+function startSport() {
+  if (Game.sub !== 'free') return;
+  if (!hasCourse('sport')) { showToast('⚽ 先上『體育課』才能比賽喔～'); sfx('buzz'); return; }
+  Runner = { state: 'menu', t: 0, ev: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  setSub('sport'); setSportUI();
+  $('#screen-sport').classList.remove('hidden');
+  sfx('whistle');
+}
+function exitSport() {
+  if (Runner) { Runner.state = 'menu'; Runner = null; }
+  $('#screen-sport').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setSportUI(overrideMsg) {
+  const msg = $('#sport-msg'), act = $('#sport-act'), recs = $('#sport-events');
+  if (!Runner) return;
+  if (Runner.state === 'menu') {
+    msg.textContent = '今天想練什麼？（選賽事）';
+    recs.classList.remove('hidden');
+    act.disabled = true; act.textContent = '🏃 選賽事'; act.classList.remove('hot');
+  } else if (Runner.state === 'make') {
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot');
+    act.textContent = Runner.ev.stages[Runner.stage];
+    msg.textContent = Runner.stage === 0 ? `開始 ${Runner.ev.emoji} ${Runner.ev.name}！三下：起跑/過關/衝線～` : '把標記停在金黃區！';
+  } else {
+    recs.classList.add('hidden');
+    act.disabled = true; act.classList.remove('hot'); act.textContent = '🏅 完成';
+    msg.textContent = `🏅 ${Runner.ev.name}完成！+${Runner.ev.coins} 元（目前共跑 ${Game.sport.n} 次）`;
+  }
+  if (overrideMsg) msg.textContent = overrideMsg;
+}
+function sportPick(id) {
+  if (!Runner || Runner.state !== 'menu') return;
+  Runner.ev = SPRINT_EVENTS.find(e => e.id === id);
+  if (!Runner.ev) return;
+  Runner.state = 'make';
+  sfx('whistle'); runnerNewStage(0); setSportUI();
+}
+function sportAction() {
+  if (!Runner || Runner.state !== 'make') return;
+  if (Runner.mark >= Runner.zone.z0 && Runner.mark <= Runner.zone.z1) {
+    if (Runner.stage < 2) {
+      sfx('whistle'); showToast(['漂亮！繼續衝～', '漂亮！最後一棒加油～'][Runner.stage]);
+      runnerNewStage(Runner.stage + 1);
+    } else {
+      sfx('ding'); Game.money += Runner.ev.coins;
+      if (!Game.sport) Game.sport = { n: 0 };
+      Game.sport.n += 1;
+      Runner.state = 'result'; Runner.t = 0;
+      saveGame(fullSave(Game.stage));
+    }
+  } else {
+    sfx('buzz');
+    showToast('💦 喘氣了…再來一次～');
+    Runner.state = 'menu';
+    setSportUI('💦 喘氣了…再來一次～');
+    return;
+  }
+  setSportUI();
+}
+function updateSport(dt) {
+  if (!Runner) return;
+  if (Runner.state === 'result') {
+    Runner.t += dt;
+    if (Runner.t > 1.6) { Runner.state = 'menu'; setSportUI(); } /* 1.6s 自動回 menu */
+    return;
+  }
+  if (Runner.state !== 'make') return;
+  Runner.t += dt;
+  Runner.mark += Runner.dir * Runner.speed * dt;
+  if (Runner.mark >= 1) { Runner.mark = 1; Runner.dir = -1; }
+  if (Runner.mark <= 0) { Runner.mark = 0; Runner.dir = 1; }
+}

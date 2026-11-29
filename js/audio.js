@@ -170,6 +170,9 @@ function sfx(name) {
       tone(900, t, 0.04, { type: 'square', vol: 0.05, slideTo: 500 });
       tone(700, t + 0.07, 0.04, { type: 'square', vol: 0.04, slideTo: 420 });
       break;
+    case 'whistle': /* 第三十九輪 39-1：體育老師哨子 */
+      tone(1800, t, 0.18, { type: 'sawtooth', vol: 0.04, slideTo: 2400 });
+      break;
   }
 }
 
