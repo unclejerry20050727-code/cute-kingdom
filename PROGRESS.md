@@ -852,3 +852,26 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 38-6：PROGRESS 完成記
 
 > 完成（2026-11-26）：花藝課正式有小遊戲——房間點花架→花藝教室，選花束（玫瑰15/野花30/花冠50），三段 timing（剪枝→綁束→裝飾，每段更快）成功→束+錢+束數存檔。主角圍裙+草帽+粉蝴蝶結。8 門課至此全有互動內容。下一輪候選：🏃 體育課升級（速度效果→小遊戲）／🎵 舞蹈課音遊。
+
+## 第三十九輪（體育課——跑道小遊戲）
+> Round 38 完成。這輪把體育課做起來：新增「跑道」家具（體育課解鎖）→點跑道→3 賽事→三段 timing（起跑/過關/衝線）→次數+錢。鏡像 35/37/38 架構。
+
+### 設計
+- **家具（39-1）**：track 跑道（tab decor、2×1 h10 紅色跑道+白車道線+3 跨欄、block、needsCourse sport）＋drawTrack
+- **狀態機（39-1）**：SPRINT_EVENTS 3 賽事（100米衝刺15/110米跨欄30/4×100接力50；zone 0.30/0.22/0.15、speed 1.4/2.0/2.6；每賽事 stages 3 段標籤含 emoji）
+  - Runner={state:menu-make-result, t, ev, stage(0~2), mark, dir, speed, zone}
+  - startSport（hasCourse('sport')）/exitSport/sportPick/sportAction/updateSport
+  - 三段全中→+coins、Game.sport={n}++存檔；失手→💦 喘氣了回 menu
+  - sfx 新 'whistle'（哨子）
+- **場景（39-2）**：renderSport——天空雲+太陽+遠山/草地+紅跑道+白線/跨欄+終點棋格/主角運動服+髮帶+號碼布/timing bar/菜單黑板（🏃 今日體育）/完成獎牌+紙屑
+  - #screen-sport HTML/CSS/.sport-e/按鈕綁定
+- **測試（39-3）**：test/.sport39.mjs（課門檻/點跑道/3賽事/zone/三段命中/加速/自動回menu/喘氣/存檔/Esc/pageErr）
+- **字型（39-4）**：重建 + ?v=30
+- **release（39-5）**：regression 12 套（peek-build 擺飾卡 8→9）＋shots＋push＋.livesmoke39＋PROGRESS
+
+- 39-0 ✅：計畫
+- 39-1 📋：track 家具+drawTrack＋Runner 狀態機＋game.js 點跑道入口/case sport/Esc/load/fullSave＋sfx whistle
+- 39-2 📋：renderSport 體育場場景＋#screen-sport HTML/CSS/綁定
+- 39-3 📋：test/.sport39.mjs
+- 39-4 📋：字型 ?v=30
+- 39-5 📋：regression＋shots＋push＋livesmoke39＋PROGRESS
