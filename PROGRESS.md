@@ -990,5 +990,5 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 ### 修復
 - 44-0 ✅：計畫
 - 44-1 ✅：renderGame 補 4 分支（coffee/flower/sport/dance→renderX，同 cook 模式 setTransform+renderX+return；.scene44 before/after 實證：修前 4 遊戲 canvas 畫房間 [232,206,169]、修後場景背景色精確匹配）
-- 44-2 📋：test/.scene44.mjs（**canvas 像素驗證**：5 個遊戲 menu 狀態場景背景色+make 狀態棒子區 10 點取樣非背景色+cook 對照+pageErr）＋regression 17 套
+- 44-2 ✅：test/.scene44.mjs 12 項（**canvas 像素驗證**：5 遊戲 menu 場景背景色精確匹配+make 棒子區 9 點取樣≥8 非背景+房間對照靈敏度+pageErr）＋regression **17 套全 PASS**
 - 44-3 📋：push＋.livesmoke44（live 像素驗證）＋PROGRESS
