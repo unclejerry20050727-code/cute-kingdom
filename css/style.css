@@ -880,7 +880,7 @@ body {
 #park-vomit.on #park-vomit-face { transform: translateX(-50%) scale(1) rotate(0deg); }
 
 /* ══════════ 第三十輪 30-4：釣魚（35-3：cook 共用同一套樣式） ══════════ */
-#screen-fish .fish-msg, #screen-cook .fish-msg, #screen-coffee .fish-msg, #screen-flower .fish-msg, #screen-sport .fish-msg, #screen-dance .fish-msg {
+#screen-fish .fish-msg, #screen-cook .fish-msg, #screen-coffee .fish-msg, #screen-flower .fish-msg, #screen-sport .fish-msg, #screen-dance .fish-msg, #screen-quest .fish-msg {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   background: #FFF8EC; border: 3px solid #5FA8C4; border-radius: 999px;
   padding: 8px 18px; font-size: 16px; font-weight: 800; color: #5A3E2B;
@@ -967,6 +967,34 @@ body {
   padding: 9px 16px; box-shadow: 0 3px 0 #7E5AAF; cursor: pointer;
 }
 #screen-dance .dance-s:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E5AAF; }
+
+/* 第四十一輪 41-2：任務看板列表 */
+#screen-quest #quest-list {
+  position: absolute; top: 76px; bottom: 36px; left: 50%; transform: translateX(-50%);
+  width: min(480px, 92vw); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 4px;
+}
+#screen-quest .quest-card {
+  display: flex; align-items: center; gap: 10px;
+  background: #FFFBF2; border: 3px solid #C89A6C; border-radius: 14px;
+  padding: 10px 12px; box-shadow: 0 3px 0 #A67C52;
+}
+#screen-quest .quest-ic { font-size: 26px; line-height: 1; }
+#screen-quest .quest-body { flex: 1; min-width: 0; }
+#screen-quest .quest-name { font-size: 15px; font-weight: 800; color: #5A3E2B; }
+#screen-quest .quest-reward { font-size: 13px; font-weight: 800; color: #F0703A; }
+#screen-quest .quest-desc { font-size: 13px; font-weight: 700; color: #8A6A4F; }
+#screen-quest .quest-claim {
+  font-family: inherit; font-size: 14px; font-weight: 800; color: #fff;
+  background: #F0703A; border: none; border-radius: 999px; padding: 8px 14px;
+  box-shadow: 0 3px 0 #C0501F; cursor: pointer; animation: questPulse 0.9s ease-in-out infinite alternate;
+}
+#screen-quest .quest-claim:active { transform: translateY(2px); box-shadow: 0 1px 0 #C0501F; }
+@keyframes questPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+#screen-quest .quest-done { font-size: 22px; }
+#screen-quest .quest-lock { font-size: 18px; opacity: 0.55; }
+#screen-quest .quest-card.claimed { opacity: 0.55; }
+#screen-quest .quest-card.ready { border-color: #F0A03A; box-shadow: 0 3px 0 #D07818; background: #FFF6E4; }
 
 /* 第三十六輪：寵物選單（跟隨小貓，fixed 在貓頭上方） */
 #pet-menu {
