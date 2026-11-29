@@ -1497,6 +1497,52 @@ function drawTrack(ctx, tx, ty, o = {}) {
   ctx.globalAlpha = saved;
 }
 
+/* 第四十輪 40-1：舞池地板（2×2 棋格+2音箱+迪斯科球） */
+function drawDanceFloor(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  /* 棋格地板（2×2 h8，4×4 小格） */
+  isoBox(ctx, tx, ty, 2, 2, 0, 8, { top: '#B9A0D8', right: '#8F76B8', left: '#A68CC8', lw: 2.4 });
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    ctx.fillStyle = (i + j) % 2 ? '#D8C4F0' : '#F5EFE2';
+    ctx.beginPath();
+    const [ax, ay] = P(tx + i, ty + j, -8), [bx, by] = P(tx + i + 1, ty + j, -8);
+    const [cx2, cy2] = P(tx + i + 1, ty + j + 1, -8), [dx, dy] = P(tx + i, ty + j + 1, -8);
+    ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx2, cy2); ctx.lineTo(dx, dy); ctx.closePath(); ctx.fill();
+  }
+  /* 後方兩音箱 */
+  for (const [sx, sy] of [[0.12, 0.12], [1.38, 0.12]]) {
+    isoBox(ctx, tx + sx, ty + sy, 0.5, 0.5, -8, 14, { top: '#3A3A44', right: '#2A2A32', left: '#33333C', lw: 1.8 });
+    const [ux, uy] = P(tx + sx + 0.25, ty + sy + 0.42, -8 - 7);
+    ctx.fillStyle = '#5A5A66'; ctx.beginPath(); ctx.arc(ux, uy, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+  }
+  /* 迪斯科球（浮空中心） */
+  const [bx2, by2] = P(tx + 1, ty + 1, -8);
+  const ph = (typeof Game !== 'undefined' && Game.t) ? Game.t : 0;
+  const bob = Math.sin(ph * 1.5) * 2;
+  const cx2 = bx2, cy2 = by2 - 44 + bob;
+  ctx.strokeStyle = 'rgba(90,62,43,0.5)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx2, by2 - 78); ctx.lineTo(cx2, cy2 - 12); ctx.stroke();
+  ctx.fillStyle = '#D9E2EA'; ctx.beginPath(); ctx.arc(cx2, cy2, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,62,43,0.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx2, cy2, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx2 - 13, cy2); ctx.lineTo(cx2 + 13, cy2);
+  ctx.moveTo(cx2 - 11, cy2 - 6); ctx.lineTo(cx2 + 11, cy2 - 6);
+  ctx.moveTo(cx2 - 11, cy2 + 6); ctx.lineTo(cx2 + 11, cy2 + 6); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx2, cy2, 13, 0, Math.PI * 2); ctx.stroke();
+  /* 閃光十字 */
+  const sp = 0.5 + 0.5 * Math.sin(ph * 4);
+  ctx.fillStyle = `rgba(255,255,255,${0.5 + sp * 0.5})`;
+  for (const a of [0, Math.PI / 2]) {
+    ctx.save(); ctx.translate(cx2, cy2); ctx.rotate(a + ph);
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(2.5, 0); ctx.lineTo(0, 18); ctx.lineTo(-2.5, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 2, 2, o);
+  ctx.globalAlpha = saved;
+}
+
 /* ── 建造品項目錄（floor 類：w/d 為佔格、h 為高度、max 上限、block 是否擋路、layer:'floor' 貼地層） ── */
 const BUILD_ITEMS = {
   bed:     { name: '床',     tab: 'furniture', w: 2, d: 1, h: 30, max: 1, block: true,  draw: drawBed },
@@ -1520,6 +1566,7 @@ const BUILD_ITEMS = {
   coffee:    { name: '咖啡機', tab: 'decor', w: 1, d: 1, h: 36, max: 1, block: true, needsCourse: 'coffee', draw: drawCoffeeMaker },
   flowerStand: { name: '花架', tab: 'decor', w: 1, d: 1, h: 24, max: 1, block: true, needsCourse: 'flower', draw: drawFlowerStand },
   track:     { name: '跑道', tab: 'decor', w: 2, d: 1, h: 10, max: 1, block: true, needsCourse: 'sport', draw: drawTrack },
+  danceFloor: { name: '舞池地板', tab: 'decor', w: 2, d: 2, h: 8, max: 1, block: true, needsCourse: 'dance', draw: drawDanceFloor },
   /* 第九輪c：地飾（layer:'floor' 貼地層繪製） */
   rug:     { name: '地毯',   tab: 'floor', w: 2, d: 2, h: 6,  max: 2, block: false, layer: 'floor', draw: drawRug },
   doormat: { name: '門墊',   tab: 'floor', w: 1, d: 1, h: 3,  max: 1, block: false, layer: 'floor', draw: drawDoormat },

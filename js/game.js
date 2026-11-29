@@ -250,6 +250,7 @@ function beginGame(save, skipIntro) {
   Game.coffee = (save.coffee && typeof save.coffee.n === 'number') ? { n: save.coffee.n } : null; /* 第三十七輪 37-1 */
   Game.flower = (save.flower && typeof save.flower.n === 'number') ? { n: save.flower.n } : null; /* 第三十八輪 38-1 */
   Game.sport = (save.sport && typeof save.sport.n === 'number') ? { n: save.sport.n } : null; /* 第三十九輪 39-1 */
+  Game.dance = (save.dance && typeof save.dance.n === 'number') ? { n: save.dance.n } : null; /* 第四十輪 40-1 */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -519,6 +520,9 @@ function updateGame(dt) {
       break;
     case 'sport':
       updateSport(dt); /* 第三十九輪 39-1：體育 */
+      break;
+    case 'dance':
+      updateDance(dt); /* 第四十輪 40-1：舞蹈 */
       break;
     case 'placing': {
       const pl = Game.placement;
@@ -1344,6 +1348,7 @@ function setupInput() {
       if (Game.sub === 'coffee') { exitCoffee(); return; } /* 第三十七輪 37-1 */
       if (Game.sub === 'flower') { exitBouquet(); return; } /* 第三十八輪 38-1 */
       if (Game.sub === 'sport') { exitSport(); return; } /* 第三十九輪 39-1 */
+      if (Game.sub === 'dance') { exitDance(); return; } /* 第四十輪 40-1 */
       if (Game.sub === 'free' && !$('#pet-menu').classList.contains('hidden')) { closePetMenu(); return; } /* 36-2：收寵物選單 */
       if (Game.sub === 'placing') cancelPlacement();
       else if (!$('#build-panel').classList.contains('hidden')) closeBuildPanel();
@@ -1438,6 +1443,7 @@ function setupInput() {
           if (hitFurn === 'coffee') { startCoffee(); break; } /* 第三十七輪 37-1 */
           if (hitFurn === 'flowerStand') { startBouquet(); break; } /* 第三十八輪 38-1 */
           if (hitFurn === 'track') { startSport(); break; } /* 第三十九輪 39-1 */
+          if (hitFurn === 'danceFloor') { startDance(); break; } /* 第四十輪 40-1 */
         }
         /* 第三十六輪 36-2：點小貓→寵物選單（點別處收合，點擊放行） */
         if (Game.pet) {
@@ -1943,6 +1949,7 @@ function fullSave(stage) {
     coffee: Game.coffee ? { n: Game.coffee.n } : null, /* 第三十七輪 37-1：做杯數 */
     flower: Game.flower ? { n: Game.flower.n } : null, /* 第三十八輪 38-1：做束數 */
     sport: Game.sport ? { n: Game.sport.n } : null, /* 第三十九輪 39-1：跑次數 */
+    dance: Game.dance ? { n: Game.dance.n } : null, /* 第四十輪 40-1：跳舞數 */
   };
 }
 

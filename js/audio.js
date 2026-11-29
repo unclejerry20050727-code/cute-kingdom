@@ -173,6 +173,11 @@ function sfx(name) {
     case 'whistle': /* 第三十九輪 39-1：體育老師哨子 */
       tone(1800, t, 0.18, { type: 'sawtooth', vol: 0.04, slideTo: 2400 });
       break;
+    case 'clap': /* 第四十輪 40-1：掌聲節拍 */
+      tone(180, t, 0.05, { type: 'square', vol: 0.05, slideTo: 120 });
+      tone(240, t + 0.06, 0.05, { type: 'square', vol: 0.04, slideTo: 160 });
+      tone(1600, t, 0.02, { type: 'triangle', vol: 0.02 });
+      break;
   }
 }
 

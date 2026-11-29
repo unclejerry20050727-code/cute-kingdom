@@ -2281,3 +2281,92 @@ function renderSport(ctx, t) {
     SPRINT_EVENTS.forEach((e, i) => ctx.fillText(`${e.emoji} ${e.name} — ${e.coins} 元`, 470, 178 + i * 26));
   }
 }
+
+/* ══════════ 第四十輪 40-1：舞蹈課狀態機（三段 timing：拍點/舞步/收尾） ══════════ */
+const DANCE_SONGS = [
+  { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, zone: 0.30, speed: 1.4, stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] },
+  { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, zone: 0.22, speed: 2.0, stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] },
+  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, zone: 0.15, speed: 2.6, stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] },
+];
+let Dancer = null;
+function dancerNewStage(st) {
+  Dancer.t = 0; Dancer.stage = st;
+  Dancer.mark = st === 0 ? 0 : 1; Dancer.dir = 1;
+  Dancer.speed = Dancer.song.speed * Math.pow(1.2, st);
+  const zc = 0.15 + Math.random() * (0.7 - Dancer.song.zone);
+  Dancer.zone = { z0: Math.max(0.06, zc - Dancer.song.zone / 2), z1: Math.min(0.94, zc + Dancer.song.zone / 2) };
+}
+function startDance() {
+  if (Game.sub !== 'free') return;
+  if (!hasCourse('dance')) { showToast('💃 先上『跳舞課』才能跳舞喔～'); sfx('buzz'); return; }
+  Dancer = { state: 'menu', t: 0, song: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  setSub('dance'); setDanceUI();
+  $('#screen-dance').classList.remove('hidden');
+  sfx('clap');
+}
+function exitDance() {
+  if (Dancer) { Dancer.state = 'menu'; Dancer = null; }
+  $('#screen-dance').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setDanceUI(overrideMsg) {
+  const msg = $('#dance-msg'), act = $('#dance-act'), recs = $('#dance-songs');
+  if (!Dancer) return;
+  if (Dancer.state === 'menu') {
+    msg.textContent = '今天想跳什麼？（選歌曲）';
+    recs.classList.remove('hidden');
+    act.disabled = true; act.textContent = '💃 選歌曲'; act.classList.remove('hot');
+  } else if (Dancer.state === 'make') {
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot');
+    act.textContent = Dancer.song.stages[Dancer.stage];
+    msg.textContent = Dancer.stage === 0 ? `開始 ${Dancer.song.emoji} ${Dancer.song.name}！三下：拍點/舞步/收尾～` : '把標記停在金黃區！';
+  } else {
+    recs.classList.add('hidden');
+    act.disabled = true; act.classList.remove('hot'); act.textContent = '🎉 完成';
+    msg.textContent = `🎉 ${Dancer.song.name}跳完！+${Dancer.song.coins} 元（目前共跳 ${Game.dance.n} 首）`;
+  }
+  if (overrideMsg) msg.textContent = overrideMsg;
+}
+function dancePick(id) {
+  if (!Dancer || Dancer.state !== 'menu') return;
+  Dancer.song = DANCE_SONGS.find(s => s.id === id);
+  if (!Dancer.song) return;
+  Dancer.state = 'make';
+  sfx('clap'); dancerNewStage(0); setDanceUI();
+}
+function danceAction() {
+  if (!Dancer || Dancer.state !== 'make') return;
+  if (Dancer.mark >= Dancer.zone.z0 && Dancer.mark <= Dancer.zone.z1) {
+    if (Dancer.stage < 2) {
+      sfx('clap'); showToast(['漂亮！繼續跳～', '好順！最後一步～'][Dancer.stage]);
+      dancerNewStage(Dancer.stage + 1);
+    } else {
+      sfx('ding'); Game.money += Dancer.song.coins;
+      if (!Game.dance) Game.dance = { n: 0 };
+      Game.dance.n += 1;
+      Dancer.state = 'result'; Dancer.t = 0;
+      saveGame(fullSave(Game.stage));
+    }
+  } else {
+    sfx('buzz');
+    showToast('💫 轉暈了…再來一次～');
+    Dancer.state = 'menu';
+    setDanceUI('💫 轉暈了…再來一次～');
+    return;
+  }
+  setDanceUI();
+}
+function updateDance(dt) {
+  if (!Dancer) return;
+  if (Dancer.state === 'result') {
+    Dancer.t += dt;
+    if (Dancer.t > 1.6) { Dancer.state = 'menu'; setDanceUI(); } /* 1.6s 自動回 menu */
+    return;
+  }
+  if (Dancer.state !== 'make') return;
+  Dancer.t += dt;
+  Dancer.mark += Dancer.dir * Dancer.speed * dt;
+  if (Dancer.mark >= 1) { Dancer.mark = 1; Dancer.dir = -1; }
+  if (Dancer.mark <= 0) { Dancer.mark = 0; Dancer.dir = 1; }
+}
