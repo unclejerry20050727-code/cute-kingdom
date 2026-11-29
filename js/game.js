@@ -124,6 +124,11 @@ function init() {
   const sportAct = $('#sport-act');
   sportAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!sportAct.disabled) sportAction(); });
   document.querySelectorAll('#sport-events .sport-e').forEach(b => { b.onclick = () => sportPick(b.dataset.id); });
+  /* 第四十輪 40-2：舞池按鈕 */
+  $('#dance-x').onclick = () => { sfx('back'); exitDance(); };
+  const danceAct = $('#dance-act');
+  danceAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!danceAct.disabled) danceAction(); });
+  document.querySelectorAll('#dance-songs .dance-s').forEach(b => { b.onclick = () => dancePick(b.dataset.id); });
   $('#pet-pet').onclick = () => petCat(); /* 36-2：摸摸小貓 */
   $('#pet-feed').onclick = () => { sfx('click'); showPetDishes(); }; /* 36-2：餵料理 */
   /* 第二十八輪：學校 */

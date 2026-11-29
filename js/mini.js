@@ -2370,3 +2370,109 @@ function updateDance(dt) {
   if (Dancer.mark >= 1) { Dancer.mark = 1; Dancer.dir = -1; }
   if (Dancer.mark <= 0) { Dancer.mark = 0; Dancer.dir = 1; }
 }
+
+/* ══════════ 第四十輪 40-2：renderDance——舞池場景 ══════════ */
+function renderDance(ctx, t) {
+  /* 牆：淡紫+大鏡子 */
+  ctx.fillStyle = '#E3CFF2'; ctx.fillRect(0, 0, 980, 430);
+  ctx.fillStyle = '#B98A5C'; roundRectPath(ctx, 560, 70, 320, 200, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#D6ECF5'; roundRectPath(ctx, 572, 82, 296, 176, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(620, 250); ctx.lineTo(760, 100); ctx.moveTo(680, 255); ctx.lineTo(800, 130); ctx.stroke();
+  /* 射燈（左右搖擺） */
+  for (const [lx, col, ph] of [[180, '#FF7EB6', 0], [800, '#6FC3E8', Math.PI]]) {
+    const sway = Math.sin(t * 1.2 + ph) * 40;
+    ctx.fillStyle = col; ctx.globalAlpha = 0.16;
+    ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx - 60 + sway, 430); ctx.lineTo(lx + 60 + sway, 430); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#3A3A44'; ctx.beginPath(); ctx.arc(lx, 14, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  }
+  /* 迪斯科球 */
+  const bob = Math.sin(t * 1.5) * 3;
+  const bx = 430, by = 96 + bob;
+  ctx.strokeStyle = 'rgba(90,62,43,0.5)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, by - 16); ctx.stroke();
+  ctx.fillStyle = '#D9E2EA'; ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,62,43,0.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(bx - 17, by); ctx.lineTo(bx + 17, by);
+  ctx.moveTo(bx - 15, by - 8); ctx.lineTo(bx + 15, by - 8);
+  ctx.moveTo(bx - 15, by + 8); ctx.lineTo(bx + 15, by + 8); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.stroke();
+  const sp = 0.5 + 0.5 * Math.sin(t * 4);
+  ctx.fillStyle = `rgba(255,255,255,${0.4 + sp * 0.6})`;
+  for (const a of [0, Math.PI / 2]) {
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(a + t);
+    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(3, 0); ctx.lineTo(0, 24); ctx.lineTo(-3, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  /* 漂浮音符 */
+  ctx.font = '800 26px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const noteCols = ['#FF7EB6', '#B083E8', '#6FC3E8', '#FFB84D', '#E85A6A'];
+  for (let i = 0; i < 5; i++) {
+    const nx = 120 + i * 190 + Math.sin(t + i * 1.7) * 12;
+    const ny = 200 + ((i * 53) % 130) + Math.sin(t * 1.4 + i) * 10;
+    ctx.fillStyle = noteCols[i];
+    ctx.fillText(i % 2 ? '♪' : '♫', nx, ny);
+  }
+  /* 地板：棋格舞池 */
+  const cw = 98, ch = 130 / 3;
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) {
+    ctx.fillStyle = (i + j) % 2 ? '#D8C4F0' : '#F5EFE2';
+    ctx.fillRect(i * cw, 430 + j * ch, cw, ch + 1);
+  }
+  ctx.strokeStyle = 'rgba(90,62,43,0.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 430); ctx.lineTo(980, 430); ctx.stroke();
+
+  /* 主角（跳舞 pose） */
+  const px = 300, py = 502 + Math.sin(t * 3) * 2, s = 1.15;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s, pose: { id: 'dance', t: t * 2 } });
+  /* 拍點脈衝圈（make） */
+  if (Dancer && Dancer.state === 'make') {
+    const ring = (t * 70) % 46;
+    ctx.strokeStyle = `rgba(255,126,182,${0.7 - ring / 66})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(px, py, 34 + ring, 12 + ring * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  /* 完成：彩紙+音符 */
+  if (Dancer && Dancer.state === 'result') {
+    ctx.fillStyle = '#FFB84D';
+    for (let i = 0; i < 4; i++) {
+      const a = t * 3 + i * Math.PI / 2, sx2 = px + Math.cos(a) * 52, sy2 = py - 58 + Math.sin(a) * 24;
+      ctx.save(); ctx.translate(sx2, sy2); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(2, -2); ctx.lineTo(7, 0); ctx.lineTo(2, 2); ctx.lineTo(0, 7); ctx.lineTo(-2, 2); ctx.lineTo(-7, 0); ctx.lineTo(-2, -2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#FF7EB6'; ctx.font = '800 30px RHR, sans-serif';
+    ctx.fillText('🎉 PERFECT!', px, py - 110 + Math.sin(t * 4) * 4);
+  }
+
+  /* timing bar（make 狀態） */
+  if (Dancer && Dancer.state === 'make') {
+    const bx2 = 300, by2 = 148, bw = 380;
+    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx2, by2, bw, 26, 13); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, bx2, by2, bw, 26, 13); ctx.clip();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx2 + Dancer.zone.z0 * bw, by2 + 3, (Dancer.zone.z1 - Dancer.zone.z0) * bw, 20);
+    ctx.restore();
+    const mx = bx2 + Dancer.mark * bw;
+    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(mx, by2 - 8); ctx.lineTo(mx, by2 + 34); ctx.stroke();
+    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by2 - 10); ctx.quadraticCurveTo(mx, by2 - 26, mx + 7, by2 - 10); ctx.fill();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${Dancer.song.stages[Dancer.stage]} ${Dancer.stage + 1} / 3`, bx2 + bw + 14, by2 + 13);
+  }
+
+  /* 菜單黑板（menu 狀態） */
+  if (Dancer && Dancer.state === 'menu') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 316, 106, 348, 158, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#3E5E4E'; roundRectPath(ctx, 328, 118, 324, 134, 8); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 22px RHR, sans-serif';
+    ctx.fillText('💃 今日舞池', 490, 146);
+    ctx.font = '700 17px RHR, sans-serif';
+    DANCE_SONGS.forEach((sg, i) => ctx.fillText(`${sg.emoji} ${sg.name} — ${sg.coins} 元`, 470, 178 + i * 26));
+  }
+}
