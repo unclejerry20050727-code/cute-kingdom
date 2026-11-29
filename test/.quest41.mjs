@@ -1,4 +1,4 @@
-/* 41 測試：任務看板——無課門檻進出/8 張任務卡/領獎加錢/重複領無效/家具任務/存檔/Esc（R1-R8） */
+/* 41 測試：任務看板——無課門檻進出/9 張任務卡（45 輪加 rain1）/領獎加錢/重複領無效/家具任務/存檔/Esc（R1-R8） */
 import { chromium } from 'playwright';
 import http from 'http';
 import { readFile } from 'fs/promises';
@@ -49,9 +49,9 @@ let r2 = await $(() => {
 });
 ok(r2.sub === 'quest' && r2.screen, 'R2 點看板→quest 畫面（sub=' + r2.sub + '）');
 
-/* R3：8 張任務卡；初始沒有可領鈕（家具 1<3、其他 0） */
+/* R3：9 張任務卡（45 輪加 rain1）；初始沒有可領鈕（家具 1<3、其他 0） */
 let r3 = await $(() => ({ n: document.querySelectorAll('#quest-list .quest-card').length, claims: document.querySelectorAll('#quest-list .quest-claim').length }));
-ok(r3.n === 8 && r3.claims === 0, 'R3 顯示 8 張任務卡+初始無可領鈕（n=' + r3.n + ', claims=' + r3.claims + '）');
+ok(r3.n === 9 && r3.claims === 0, 'R3 顯示 9 張任務卡+初始無可領鈕（n=' + r3.n + ', claims=' + r3.claims + '）');
 
 /* R4：釣魚達成→setQuestUI 出現領獎鈕→claimQuest(fish1)+20 */
 let r4 = await $(() => {

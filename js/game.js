@@ -261,6 +261,8 @@ function beginGame(save, skipIntro) {
   Game.dance = (save.dance && typeof save.dance.n === 'number') ? { n: save.dance.n } : null; /* 第四十輪 40-1 */
   Game.quest = save.quest && Array.isArray(save.quest.claimed) ? { claimed: save.quest.claimed.filter(x => typeof x === 'string') } : null; /* 第四十一輪 41-1 */
   Game.shop = save.shop && Array.isArray(save.shop.bought) ? { bought: save.shop.bought.filter(x => typeof x === 'string') } : null; /* 第四十二輪 42-1 */
+  Game.weather = (save.weather && WEATHERS[save.weather]) ? save.weather : 'sunny'; /* 第四十五輪 45-1：天氣（舊存檔預設 sunny） */
+  Game.wx = { rainH: (save.wx && save.wx.rainH) || 0 }; /* 45-1：聽雨時數（任務） */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -355,10 +357,25 @@ function advanceClockMinute() {
       }
     }
   }
+  if (c.hour === 0 && c.min === 0) newDayWeather(); /* 第四十五輪 45-1：午夜抽新一天天氣 */
+  else if (c.min === 0) hourRainTick(); /* 45-1：窗邊聽雨任務整點計數 */
 }
 function clockText() {
   const c = Game.clock;
-  return `🕐 ${c.month}/${c.day} ${String(c.hour).padStart(2, '0')}:${String(c.min).padStart(2, '0')}`;
+  const w = WEATHERS[Game.weather] || WEATHERS.sunny; /* 45-1：天氣 emoji */
+  return `🕐 ${c.month}/${c.day} ${String(c.hour).padStart(2, '0')}:${String(c.min).padStart(2, '0')} ${w.emoji}`;
+}
+
+/* ══════════ 第四十五輪 45-1：天氣（每天 0:00 抽一次；新遊戲預設 sunny） ══════════ */
+const WEATHERS = { sunny: { emoji: '☀️', name: '晴' }, cloudy: { emoji: '⛅', name: '多雲' }, rainy: { emoji: '🌧️', name: '雨' } };
+function pickWeather() { const r = Math.random(); return r < 0.5 ? 'sunny' : r < 0.8 ? 'cloudy' : 'rainy'; }
+function newDayWeather() {
+  Game.weather = pickWeather();
+  showToast(`新的一天 ${Game.clock.month}/${Game.clock.day} ${WEATHERS[Game.weather].emoji}${WEATHERS[Game.weather].name}`);
+}
+function hourRainTick() {
+  const inRoom = ['meet', 'tutBuild', 'placing', 'praise', 'goOut', 'free', 'quest', 'award'].includes(Game.sub);
+  if (Game.weather === 'rainy' && inRoom && Game.wx) { Game.wx.rainH++; saveGame(fullSave(Game.stage)); }
 }
 function tickClock(dt) {
   if (Game.state !== 'game') return;
@@ -1112,6 +1129,7 @@ function renderGame() {
   const w = innerWidth, h = innerHeight;
   ctx.setTransform(Game.dpr, 0, 0, Game.dpr, 0, 0);
   drawPolkaBg(ctx, w, h);
+  updateDaylight(); /* 第四十五輪 45-1：依時段/天氣更新窗景天色與疊色 */
 
   if (Game.fp.on && (Game.sub === 'fp' || Game.sub === 'talk')) {
     ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
@@ -1324,6 +1342,11 @@ function renderGame() {
       ctx.fillText(n.ch, n.x + Math.sin(age * 4 + n.seed * 6) * 7, n.y - age * 26);
     }
     ctx.globalAlpha = 1;
+  }
+  /* 第四十五輪 45-1：日/夜/天氣疊色（整個房間場景：窗、家具、角色） */
+  if (DAYLIGHT.tint !== 'rgba(0,0,0,0)') {
+    ctx.fillStyle = DAYLIGHT.tint;
+    ctx.fillRect(0, -WALL_H - 60, 980, 660 + WALL_H + 60);
   }
 }
 
@@ -2039,6 +2062,8 @@ function fullSave(stage) {
     dance: Game.dance ? { n: Game.dance.n } : null, /* 第四十輪 40-1：跳舞數 */
     quest: Game.quest && Game.quest.claimed.length ? { claimed: Game.quest.claimed } : null, /* 第四十一輪 41-1：已領任務 */
     shop: Game.shop && Game.shop.bought.length ? { bought: Game.shop.bought } : null, /* 第四十二輪 42-1：商店買的家具 */
+    weather: Game.weather, /* 第四十五輪 45-1：天氣 */
+    wx: { rainH: Game.wx ? Game.wx.rainH : 0 }, /* 45-1：聽雨時數（任務） */
   };
 }
 

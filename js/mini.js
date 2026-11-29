@@ -2487,6 +2487,7 @@ const QUESTS = [
   { id: 'sport1', icon: '⚽', name: '田徑新秀', desc: '完成 1 場比賽', need: 1, reward: 35, get: () => (Game.sport && Game.sport.n) || 0 },
   { id: 'dance1', icon: '💃', name: '新舞林', desc: '跳完 1 首歌', need: 1, reward: 35, get: () => (Game.dance && Game.dance.n) || 0 },
   { id: 'pet3', icon: '🐾', name: '貼心小主人', desc: '摸摸小貓 3 次', need: 3, reward: 40, get: () => (Game.pet && Game.pet.petN) || 0 },
+  { id: 'rain1', icon: '🌧️', name: '窗邊聽雨', desc: '在家聽雨 3 小時', need: 3, reward: 30, get: () => (Game.wx && Game.wx.rainH) || 0 }, /* 第四十五輪 45-1 */
 ];
 function questClaimed(id) { return !!(Game.quest && Game.quest.claimed && Game.quest.claimed.includes(id)); }
 function startQuests() {

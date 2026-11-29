@@ -411,4 +411,20 @@ function renderMap(ctx, t, player) {
     scale: 1,
     pose: m.pose || undefined, /* 16a：地圖擺拍 */
   });
+
+  /* 第四十五輪 45-1：戶外天氣（雨/夜陰暗＋雨絲動畫） */
+  if (DAYLIGHT.night || DAYLIGHT.rain) {
+    ctx.fillStyle = DAYLIGHT.rain ? 'rgba(45,60,90,0.16)' : 'rgba(35,45,95,0.20)';
+    ctx.fillRect(0, 0, 980, 660);
+    if (DAYLIGHT.rain) {
+      ctx.strokeStyle = 'rgba(150,185,230,0.4)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 26; i++) {
+        const sp = 220 + (i % 4) * 60;
+        const bx = ((i * 137.5 + t * 30) % 1000) - 10;
+        const by = ((i * 211.3 + t * sp) % 700) - 20;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - 6, by + 16); ctx.stroke();
+      }
+    }
+  }
 }

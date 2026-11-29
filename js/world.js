@@ -13,6 +13,39 @@ const C_ROOM = {
   doorFrame: '#FFF7EA', door: '#F5A8C0', doorKnob: '#FFF7EA',
 };
 
+/* ══════════ 第四十五輪 45-1：日/夜與天氣（建於第二十八輪時鐘） ══════════
+   時段依 Game.clock.hour：黎明 05-08 / 白天 08-17 / 黃昏 17-20 / 夜晚 20-05。
+   updateDaylight() 由 renderGame 每幀呼叫：把窗景天色寫入 C_ROOM.sky/sun，
+   並產出全局 DAYLIGHT（時段/疊色/雨/夜/天氣）——game.js 房間疊色、mapscene.js 戶外雨都讀它。 */
+const DAYLIGHT_PHASES = {
+  dawn:  { sky: '#FFD9A8', sun: '#FF9E5E', tint: 'rgba(255,176,120,0.10)' },
+  day:   { sky: '#CBE9F8', sun: '#FFD98A', tint: 'rgba(0,0,0,0)' }, /* 白天 sunny = 原色（回歸安全） */
+  dusk:  { sky: '#FF9E7A', sun: '#FF7E4D', tint: 'rgba(255,140,90,0.13)' },
+  night: { sky: '#31406E', sun: '#F7F3DC', tint: 'rgba(35,45,95,0.24)' }, /* 太陽位變月亮 */
+};
+function daylightPhase(h) {
+  return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+}
+function mixHex(a, b, t) { /* 線性混合兩色（#RRGGBB） */
+  const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+let DAYLIGHT = { phase: 'day', tint: 'rgba(0,0,0,0)', rain: false, night: false, w: 'sunny' };
+function updateDaylight() {
+  const c = (typeof Game !== 'undefined' && Game && Game.clock) ? Game.clock : { hour: 12, min: 0 };
+  const w = (typeof Game !== 'undefined' && Game && Game.weather) || 'sunny';
+  const phase = daylightPhase(c.hour + c.min / 60);
+  const base = DAYLIGHT_PHASES[phase];
+  let sky = base.sky;
+  if (w === 'cloudy') sky = mixHex(sky, '#9FB4C4', 0.55);
+  else if (w === 'rainy') sky = mixHex(sky, '#7E93A8', 0.7);
+  const tint = (phase === 'night' && w === 'rainy') ? 'rgba(25,35,70,0.30)' : base.tint;
+  C_ROOM.sky = sky;
+  C_ROOM.sun = base.sun;
+  DAYLIGHT = { phase, tint, rain: w === 'rainy', night: phase === 'night', w };
+}
+
 /* ══════════ 手繪風工具（種子化抖動，預渲染不會閃爍） ══════════ */
 const INK = '#7A5236';
 
@@ -264,14 +297,51 @@ function drawWallA(ctx) {
   poly(ctx,
     [wx0 + in0, wy0 + in0 * 0.42], [wx1 - in0, wy1 - in0 * 0.42],
     [wx2 - in0, wy2 - in0 * 0.42], [wx3 + in0, wy3 + in0 * 0.42]);
-  /* 太陽 + 小雲 */
+  /* 45-1：星星（夜晚固定 4 顆） */
+  if (DAYLIGHT.night) {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const [stx, soy, sr] of [[3.1, -WALL_H + 75, 1.6], [4.6, -WALL_H + 140, 1.3], [5.4, -WALL_H + 100, 1.5], [3.7, -WALL_H + 160, 1.2]]) {
+      const [px, py] = P(stx, 0, soy);
+      ctx.beginPath(); ctx.arc(px, py, sr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* 太陽 / 月亮（夜晚 c.sun 為月色） */
   const [sx, sy] = P(3.4, 0, -WALL_H + 106);
   ctx.fillStyle = c.sun;
   ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  /* 小雲（夜晚變淡；多雲/下雨轉灰＋加一組） */
+  ctx.fillStyle = DAYLIGHT.night ? 'rgba(190,200,225,0.5)' : (DAYLIGHT.w !== 'sunny' ? 'rgba(150,165,182,0.9)' : 'rgba(255,255,255,0.9)');
   const [cx1, cy1] = P(4.9, 0, -WALL_H + 81);
   ellipse(ctx, cx1, cy1, 15, 8);
   ellipse(ctx, cx1 + 11, cy1 - 4, 10, 6);
+  if (DAYLIGHT.w !== 'sunny') {
+    const [cx2, cy2] = P(3.5, 0, -WALL_H + 150);
+    ellipse(ctx, cx2, cy2, 14, 7);
+    ellipse(ctx, cx2 + 10, cy2 - 4, 9, 5);
+  }
+  /* 45-1：雨絲（下雨：clip 到窗玻璃內，隨 Game.t 動畫） */
+  if (DAYLIGHT.rain) {
+    ctx.save();
+    ctx.beginPath(); /* 手動 path（不能用 poly——它会 fill 蓋掉天空） */
+    ctx.moveTo(wx0 + in0, wy0 + in0 * 0.42);
+    ctx.lineTo(wx1 - in0, wy1 - in0 * 0.42);
+    ctx.lineTo(wx2 - in0, wy2 - in0 * 0.42);
+    ctx.lineTo(wx3 + in0, wy3 + in0 * 0.42);
+    ctx.closePath();
+    ctx.clip();
+    const rxs = [wx0, wx1, wx2, wx3], rys = [wy0, wy1, wy2, wy3];
+    const rminX = Math.min(...rxs) - 4, rmaxX = Math.max(...rxs) + 4;
+    const rminY = Math.min(...rys) - 16, rmaxY = Math.max(...rys) + 4;
+    ctx.strokeStyle = 'rgba(205,228,255,0.55)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 9; i++) {
+      const sp = 55 + (i % 3) * 25;
+      const bx = rminX + ((i * 53.7 + 20) % (rmaxX - rminX));
+      const by = rminY + ((Game.t * sp + i * 61) % (rmaxY - rminY));
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - 2, by + 9); ctx.stroke();
+    }
+    ctx.restore();
+  }
   /* 窗框十字 */
   ctx.strokeStyle = c.windowFrame;
   ctx.lineWidth = 6;

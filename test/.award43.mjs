@@ -85,7 +85,7 @@ let r5 = await $(() => {
   const row = sec2.querySelector('.award-row');
   return { row: !!row, name: row && row.textContent.includes('初出茅廬'), reward: row && row.textContent.includes('+20 元'), title: sec2.querySelector('.award-title').textContent };
 });
-ok(r5.row && r5.name && r5.reward && r5.title.includes('1/8'), 'R5 領 fish1→任務段出現初出茅廬+20 元（' + (r5.title || '') + '）');
+ok(r5.row && r5.name && r5.reward && r5.title.includes('1/9'), 'R5 領 fish1→任務段出現初出茅廬+20 元（' + (r5.title || '') + '）');
 
 /* R6：買書架→商店段有「書架 80 元」、錢 -80 */
 let r6 = await $(() => {
