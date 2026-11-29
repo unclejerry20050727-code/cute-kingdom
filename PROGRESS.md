@@ -920,9 +920,12 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - **字型（41-4）**：重建 + ?v=32
 - **release（41-5）**：regression 14 套＋shots＋push＋.livesmoke41＋PROGRESS
 
-- 41-0 ✅：計畫
-- 41-1 📋：questBoard 家具+drawQuestBoard＋QUESTS 8任務＋startQuests/exitQuests/setQuestUI/claimQuest＋game.js 點看板入口/case quest/Esc/load/fullSave
-- 41-2 📋：#screen-quest HTML/CSS
-- 41-3 📋：test/.quest41.mjs
-- 41-4 📋：字型 ?v=32
-- 41-5 📋：regression＋shots＋push＋livesmoke41＋PROGRESS
+- 41-0 ✅ 012337e：計畫
+- 41-1 ✅ 7a24d29：questBoard 家具+drawQuestBoard（2×1木腳+白板+紙條+紅圖釘）＋QUESTS 8任務（全用現有計數器/總獎勵265）＋startQuests/exitQuests/setQuestUI/claimQuest（領獎+存檔）＋game.js 點看板入口/case quest/Esc/load/fullSave
+- 41-2 ✅ bdaeeb3：#screen-quest HTML/CSS（8張 quest-card：圖示/名稱/獎勵/進度/領獎鈕跳動/✅/🔒）
+- 41-3 ✅ 756be9e：test/.quest41.mjs 12項全過＋peek-build 擺飾卡 10→11
+- 41-4 ✅ a2629fd：字型重建 1444 glyphs＋?v=32
+- 41-5 ✅ 763ac47+5f9b88b：regression 14 套全過＋shots（v32）＋push b4dd330..5f9b88b＋.livesmoke41 13項全過（live 行為：點看板→釣魚1→領fish1 +20→Esc）
+- 41-6：PROGRESS 完成記
+
+> 完成（2026-11-29）：小鎮任務系統上線——擺「任務看板」家具（無課程門檻，誰都能擺）→點看板→8 個一次性任務：擺家具3(+50)/釣魚1(+20)/做菜1(+25)/咖啡1(+30)/花束1(+30)/跑步1(+35)/跳舞1(+35)/摸貓3(+40)，達成→領獎按鈕跳動→領錢+存檔。總獎勵 265 元。小遊戲（賺錢）→任務（獎勵）的循環成形。本地 12 項＋regression 14 套＋13 項 live 全過。下一輪候選：🛒 商店系統。
