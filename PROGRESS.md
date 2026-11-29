@@ -1016,7 +1016,11 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 
 ### 子步驟
 - [x] 45-0 計劃（本節）
-- [ ] 45-1 核心：world.js（DAYLIGHT_PHASES/updateDaylight/窗景星空雨絲）+ game.js（WEATHERS/午夜抽天氣/rainH 計數/badge emoji/renderGame 疊色/地圖雨/fullSave）+ mini.js（rain1 任務）+ quest41 9 張
-- [ ] 45-2 test/.daylight45.mjs（4 時段×天氣 palette+canvas 像素：窗景天際/房間疊色/雨像素/午夜抽卡/rainH/badge/存檔/pageErr）+ 回歸 18 套
-- [ ] 45-3 字型重建（新 CJK）+ v=35
-- [ ] 45-4 發布：shots + push + .livesmoke45 + PROGRESS
+- [x] 45-1 核心：world.js（DAYLIGHT_PHASES/updateDaylight/窗景星空雨絲）+ game.js（WEATHERS/午夜抽天氣/rainH 計數/badge emoji/renderGame 疊色/地圖雨/fullSave）+ mini.js（rain1 任務）+ quest41 9 張
+- [x] 45-2 test/.daylight45.mjs（4 時段×天氣 palette+canvas 像素：窗景天際/房間疊色/地圖變暗/午夜抽卡/rainH/badge/存檔/任務 9 張/pageErr）+ 回歸 18 套
+- [x] 45-3 字型重建（新 CJK）+ v=35
+- [x] 45-4 發布：shots + push + .livesmoke45 + PROGRESS
+
+> **第四十五輪完成 ✅**（2026-11-30）：日/夜與天氣循環——建於 28 輪時鐘上（不新增時間狀態）：4 時段（黎明/白天/黃昏/夜晚）天色 + 3 天氣（sunny 50/cloudy 30/rainy 20，午夜抽卡）→ 窗景（天空色 時段×天氣 mixHex、夜間月亮+星星、灰雲+動畫雨絲 clip 窗玻璃）、房間全場景疊色（白天 0 回歸安全/夜 0.24/雨夜 0.30）、地圖雨天雨絲+陰暗、badge 加天氣 emoji、新任務 rain1「窗邊聽雨」（在家聽雨 3 小時 +30，Game.wx.rainH 整點計數）、存檔 weather+wx（舊存檔預設 sunny/0）。驗證：.daylight45 15 項（palette 精確值+窗景/地板/地圖像素+抽卡/計數/存檔）＋regression 18 套全 PASS＋.livesmoke45 live PASS。坑：`poly()` 會 fill（雨絲 clip 改手動 path）；page.evaluate 函式序列化不能引用 Node 端 const（helper 改 addScriptTag 注入頁內）；加任務卡要同步 quest41（9 卡）與 award43（1/9 標題）。
+>
+> 下一輪候選（依 ROADMAP）：1. 📸 拍照分享 2. 🎪 節慶活動
