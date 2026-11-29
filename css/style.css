@@ -892,7 +892,7 @@ body {
 #park-vomit.on #park-vomit-face { transform: translateX(-50%) scale(1) rotate(0deg); }
 
 /* ══════════ 第三十輪 30-4：釣魚（35-3：cook 共用同一套樣式） ══════════ */
-#screen-fish .fish-msg, #screen-cook .fish-msg, #screen-coffee .fish-msg, #screen-flower .fish-msg, #screen-sport .fish-msg, #screen-dance .fish-msg, #screen-quest .fish-msg {
+#screen-fish .fish-msg, #screen-cook .fish-msg, #screen-coffee .fish-msg, #screen-flower .fish-msg, #screen-sport .fish-msg, #screen-dance .fish-msg, #screen-quest .fish-msg, #screen-award .fish-msg {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   background: #FFF8EC; border: 3px solid #5FA8C4; border-radius: 999px;
   padding: 8px 18px; font-size: 16px; font-weight: 800; color: #5A3E2B;
@@ -1007,6 +1007,29 @@ body {
 #screen-quest .quest-lock { font-size: 18px; opacity: 0.55; }
 #screen-quest .quest-card.claimed { opacity: 0.55; }
 #screen-quest .quest-card.ready { border-color: #F0A03A; box-shadow: 0 3px 0 #D07818; background: #FFF6E4; }
+
+/* 第四十三輪 43-2：成就牆（榮譽展示面板） */
+#screen-award #award-list {
+  position: absolute; top: 76px; bottom: 36px; left: 50%; transform: translateX(-50%);
+  width: min(480px, 92vw); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; padding: 4px;
+}
+#screen-award .award-section {
+  background: #FFF9EE; border: 3px solid #C89A6C; border-radius: 14px;
+  padding: 10px 12px; box-shadow: 0 3px 0 #A67C52;
+  display: flex; flex-direction: column; gap: 6px;
+}
+#screen-award .award-title { font-size: 15px; font-weight: 900; color: #8A5A2B; margin-bottom: 2px; }
+#screen-award .award-row {
+  display: flex; align-items: center; gap: 8px;
+  background: #FFFBF2; border: 2px solid #E3C79E; border-radius: 10px; padding: 6px 10px;
+}
+#screen-award .award-ic { font-size: 17px; line-height: 1; }
+#screen-award .award-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; color: #5A3E2B; }
+#screen-award .award-val { font-size: 13px; font-weight: 800; color: #F0703A; white-space: nowrap; }
+#screen-award .award-row.off { opacity: 0.5; }
+#screen-award .award-row.off .award-val { color: #8A6A4F; }
+#screen-award .award-empty { font-size: 13px; font-weight: 700; color: #A68A6A; padding: 2px 4px; }
 
 /* 第三十六輪：寵物選單（跟隨小貓，fixed 在貓頭上方） */
 #pet-menu {
