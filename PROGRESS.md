@@ -970,3 +970,11 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 43-3 📋：test/.award43.mjs＋peek-build 擺飾卡 14→15
 - 43-4 📋：字型 ?v=34
 - 43-5 📋：regression 16 套＋shots＋push＋livesmoke43＋PROGRESS
+
+- 43-1 ✅ 1297cac：awardWall 成就牆（2×1 木腳+金框+3 金杯+金星 drawAwardWall）＋AWARD_STATS 8 課計數器/awardTotal/startAward/exitAward/setAwardUI（課程 8 行+任務已領+商店已買三段、msg 總榮譽）＋game.js 點牆入口/case award/Esc/award-x＋sfx trophy（純展示無 load/fullSave 改動）
+- 43-2 ✅ 14476ca：#screen-award HTML/CSS（award-section/award-row 行/未選淡化/空段提示）
+- 43-3 ✅ 6455dd5：test/.award43.mjs 12 項（無門檻進出/點牆/8 課行未選/選課+計數/領任務入段/買家具入段/總數 4 項/存檔/Esc/建造 tab 15 卡/非 free 不進/pageErr）全過＋peek-build 擺飾卡 14→15＋regression 16 套全過
+- 43-4 ✅ c1642c5：字型重建 0 缺失 1454 glyphs＋?v=34
+- 43-5 ✅ 8370d63+43-5b：regression 16 套全過＋shots（v34）＋push 0eaec00..8370d63＋.livesmoke43 15 項全過（live 行為：擺成就牆→點牆入面板→選課計數→買書架→總數 2→關面板）
+
+> 完成（2026-11-29）：成就牆上線——擺「成就牆」擺飾（2×1 金框 3 金杯，無門檻隨時可擺）→點牆→🏆 榮譽面板：📚 課程 8 行（選課=✅+計數：家具件數/菜/魚/花/咖啡/比賽/小貓親密度/歌、未選=🔒）＋📋 任務已領清單＋🛒 商店已買清單＋msg 總榮譽（選課+領獎+購買）。純展示無新存檔欄位（全從既有狀態派生）。本地 12 項＋regression 16 套＋15 項 live 全過。
