@@ -951,3 +951,22 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 42-6：PROGRESS 完成記
 
 > 完成（2026-11-29）：麥當勞「家具角」上線——開商店（地圖麥當勞）→家具角 3 件：扶手椅60／書架80（3層彩書）／雙人沙發150，購買→扣錢+存檔→build tab 解鎖可擺（未買=灰卡🔒「麥當勞購買解鎖」）。⚠️首版撞名既有 chair/椅子、sofa/沙發（家具課），已改 armchair/loveseat 並加防回归檢查。小遊戲+任務賺錢→商店花錢的經營循環完成。本地 11 項＋regression 15 套＋13 項 live 全過。
+
+## 第四十三輪（成就牆——房間裡的榮譽展示）
+> Round 42 家具角完成（經營循環閉環）。這輪做「成就牆」：新增「成就牆」擺飾家具→點牆→榮譽面板，把 8 門課進度＋已領任務＋商店購買一次展示（純展示，無新存檔欄位——全部從既有狀態派生）。
+
+### 設計
+- **家具（43-1）**：awardWall 成就牆（tab decor、2×1 h18 木腳+金框+3 金杯+金星、block、max1、無門檻＝隨時可擺，同 questBoard）＋drawAwardWall
+- **面板（43-1）**：mini.js AWARD_STATS（8 門課→計數器：furniture 件數/cooking 道數/fishing 魚數/flower 束數/coffee 杯數/sport 場數/pet 親密度/dance 歌數）＋startAward/exitAward/setAwardUI（#screen-award 三段：📚 課程 8 行（選課=✅+計數、未選=🔒 未選）／📋 任務 已領清單／🛒 商店 已買清單）＋msg 總成就數（選課+領獎+購買）
+  - sfx 新 'trophy'（523→659→784 上行琶音+金鈴）
+- **場景（43-2）**：#screen-award HTML/CSS（award-section 分段標題+award-row 行：圖示/名稱/數值；未選/空段淡色）
+- **測試（43-3）**：test/.award43.mjs（無門檻進出/點牆/8 課行初始未選/選課+計數顯示/領任務入段/買家具入段/總數/furniture 存檔/非 free 不進/Esc/建造 tab 卡/pageErr）＋peek-build 擺飾卡 14→15
+- **字型（43-4）**：重建 + ?v=34
+- **release（43-5）**：regression 16 套＋shots＋push＋.livesmoke43＋PROGRESS
+
+- 43-0 ✅：計畫
+- 43-1 📋：awardWall 家具+drawAwardWall＋AWARD_STATS/startAward/exitAward/setAwardUI＋game.js 點牆入口/case award/Esc/award-x＋sfx trophy（無 load/fullSave 改動：展示純派生）
+- 43-2 📋：#screen-award HTML/CSS
+- 43-3 📋：test/.award43.mjs＋peek-build 擺飾卡 14→15
+- 43-4 📋：字型 ?v=34
+- 43-5 📋：regression 16 套＋shots＋push＋livesmoke43＋PROGRESS
