@@ -1146,6 +1146,28 @@ function renderGame() {
     return;
   }
 
+  /* 第四十四輪 44-1：補上漏加的 4 個場景分支（37-2/38-2/39-2/40-2 的 render 函數建好但從未被呼叫→canvas 掉進 drawRoom 畫房間，玩家看不到場景與 timing 棒子） */
+  if (Game.sub === 'coffee') { /* 第三十七輪 37-2：咖啡小遊戲場景 */
+    ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
+    renderCoffee(ctx, Game.t);
+    return;
+  }
+  if (Game.sub === 'flower') { /* 第三十八輪 38-2：花藝小遊戲場景 */
+    ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
+    renderFlower(ctx, Game.t);
+    return;
+  }
+  if (Game.sub === 'sport') { /* 第三十九輪 39-2：體育小遊戲場景 */
+    ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
+    renderSport(ctx, Game.t);
+    return;
+  }
+  if (Game.sub === 'dance') { /* 第四十輪 40-2：舞蹈小遊戲場景 */
+    ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
+    renderDance(ctx, Game.t);
+    return;
+  }
+
   ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
   drawRoom(ctx);
 
