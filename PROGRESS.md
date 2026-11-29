@@ -878,3 +878,26 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 39-6：PROGRESS 完成記
 
 > 完成（2026-11-29）：體育課正式有小遊戲——房間點跑道→體育場，選賽事（100米衝刺15/110米跨欄30/4×100接力50），三段 timing（起跑→過關→衝線，每段更快）成功→次數+錢+存檔。主角紅髮帶+號碼布。本地 12 項＋regression 12 套＋13 項 live 全過。體育課從速度效果升級為完整小遊戲。下一輪候選：🎵 舞蹈課音遊／🛠️ 商店/任務系統。
+
+## 第四十輪（舞蹈課——舞池小遊戲）
+> Round 39 完成。這輪把跳舞課做起來：新增「舞池地板」家具（舞蹈課解鎖）→點地板→3 首歌→三段 timing（拍點/舞步/收尾）→次數+錢。鏡像 35/37/38/39 架構，做完 8 門課全有互動。
+
+### 設計
+- **家具（40-1）**：danceFloor 舞池地板（tab decor、2×2 h8 棋格地板+2音箱+迪斯科球、block、needsCourse dance）＋drawDanceFloor
+- **狀態機（40-1）**：DANCE_SONGS 3 首歌（輕快waltz15/莎莎30/街舞break 50；zone 0.30/0.22/0.15、speed 1.4/2.0/2.6；每首 stages 3 段）
+  - Dancer={state:menu-make-result, t, song, stage(0~2), mark, dir, speed, zone}
+  - startDance（hasCourse('dance')）/exitDance/dancePick/danceAction/updateDance
+  - 三段全中→+coins、Game.dance={n}++存檔；失手→💫 頭暈了回 menu
+  - sfx 新 'clap'（掌聲節拍）
+- **場景（40-2）**：renderDance——紫牆+大鏡子+迪斯科球+彩色射燈+漂浮音符/棋格舞池地板/主角 pose='dance' 跳舞+拍點脈衝圈/timing bar/菜單黑板（💃 今日舞池）/完成彩紙+音符
+  - #screen-dance HTML/CSS/.dance-s/按鈕綁定
+- **測試（40-3）**：test/.dance40.mjs（課門檻/點地板/3首歌/zone/三段命中/加速/自動回menu/頭暈/存檔/Esc/pageErr）＋peek-build 擺飾卡 9→10
+- **字型（40-4）**：重建 + ?v=31
+- **release（40-5）**：regression 13 套＋shots＋push＋.livesmoke40＋PROGRESS
+
+- 40-0 ✅：計畫
+- 40-1 📋：danceFloor 家具+drawDanceFloor＋Dancer 狀態機＋game.js 點地板入口/case dance/Esc/load/fullSave＋sfx clap
+- 40-2 📋：renderDance 舞池場景＋#screen-dance HTML/CSS/綁定
+- 40-3 📋：test/.dance40.mjs
+- 40-4 📋：字型 ?v=31
+- 40-5 📋：regression＋shots＋push＋livesmoke40＋PROGRESS
