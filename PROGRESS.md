@@ -978,3 +978,19 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 43-5 ✅ 8370d63+43-5b：regression 16 套全過＋shots（v34）＋push 0eaec00..8370d63＋.livesmoke43 15 項全過（live 行為：擺成就牆→點牆入面板→選課計數→買書架→總數 2→關面板）
 
 > 完成（2026-11-29）：成就牆上線——擺「成就牆」擺飾（2×1 金框 3 金杯，無門檻隨時可擺）→點牆→🏆 榮譽面板：📚 課程 8 行（選課=✅+計數：家具件數/菜/魚/花/咖啡/比賽/小貓親密度/歌、未選=🔒）＋📋 任務已領清單＋🛒 商店已買清單＋msg 總榮譽（選課+領獎+購買）。純展示無新存檔欄位（全從既有狀態派生）。本地 12 項＋regression 16 套＋15 項 live 全過。
+
+## 第四十四輪：小遊戲場景渲染修復（Jerry 回報 2026-11-29）
+> 烹飪之後進咖啡/花藝/體育/舞蹈小遊戲，看不到場景與 timing 棒子——只有浮著的挑戰按鈕（食譜/飲品/花束/賽事/歌曲），只能盲按動作鈕，通常失敗。烹飪（35-2）與釣魚（30-4）正常。
+
+### 根因
+- `renderGame`（game.js）只有 `sub === 'cook'` 的 render 分支（+fish/work/map/park3d/fp）；**`coffee`/`flower`/`sport`/`dance` 4 個分支漏加**
+- `renderCoffee/renderFlower/renderSport/renderDance`（mini.js 完整場景+timing bar，37-2/38-2/39-2/40-2 都建過）＝**dead code，從未被呼叫**→主 canvas 掉進 fallback `drawRoom` 畫房間；`.screen` 透明背景→玩家看到「房間+浮動按鈕」，棒子不存在於畫面
+- 13 套 regression 全過的盲點：只驗狀態機（sub/錢/存檔/UI 文字），沒驗證「canvas 真的畫了場景」
+
+### 修復
+- 44-0 ✅：計畫
+- 44-1 📋：renderGame 補 4 分支（coffee/flower/sport/dance→renderX，同 cook 模式）
+- 44-2 📋：test/.scene44.mjs（**canvas 像素驗證**：5 個遊戲 menu 狀態場景背景色+make 狀態棒子區 10 點取樣非背景色+cook 對照+pageErr）＋regression 17 套
+- 44-3 📋：push＋.livesmoke44（live 像素驗證）＋PROGRESS
+
+- 44-0 ✅：計畫
