@@ -904,3 +904,25 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 40-6：PROGRESS 完成記
 
 > 完成（2026-11-29）：跳舞課正式有小遊戲——房間點舞池地板→舞池（迪斯科球+射燈+鏡子+音符），選歌曲（waltz 15/莎莎 30/街舞 50），三段 timing（拍點→舞步→收尾，每段更快）成功→次數+錢+存檔。主角用 pose=dance 真的在跳。本地 12 項＋regression 13 套＋13 項 live 全過。**至此 8 門課全部有互動內容（6 小遊戲＋1 互動＋1 特效）。** 下一輪候選：🛠️ 商店/任務系統。
+
+## 第四十一輪（任務系統——小鎮任務看板）
+> Round 40 完成（8 門課全有互動）。這輪做「任務系統」：新增「任務看板」家具（無課程門檻）→點看板→8 個一次性任務（全用現有計數器）→達成領獎+存檔。商店留 42。
+
+### 設計
+- **家具（41-1）**：questBoard 任務看板（tab decor、2×1 h18 木腳+白板+紙條+紅圖釘、block、max1、無 needsCourse）＋drawQuestBoard
+- **任務（41-1）**：QUESTS 8 個一次性任務
+  - build3 小擺家🪑 擺3家具 +50／fish1 初出茅廬🎣 釣1魚 +20／cook1 初級料理師🍳 做1菜 +25
+  - coffee1 咖啡師首秀☕ 做1杯 +30／flower1 花藝師初登場🌸 插1束 +30
+  - sport1 田徑新秀⚽ 跑1場 +35／dance1 新舞林💃 跳1首 +35／pet3 貼心小主人🐾 摸貓3次 +40（總 265）
+  - startQuests/exitQuests/setQuestUI/claimQuest；Game.quest={claimed:[ids]} 存檔；sfx 复用 ding/back/pop
+- **畫面（41-2）**：#screen-quest 純 DOM（fish-msg 標題+#quest-list 8 張 .quest-card：圖示/名稱/進度 x/need/領獎鈕或✅；可領時按鈕跳動）
+- **測試（41-3）**：test/.quest41.mjs（進出/8卡/未達成無鈕/釣魚達成領+20/重複領無效/家具任務/存檔/Esc/pageErr）＋peek-build 擺飾卡 10→11
+- **字型（41-4）**：重建 + ?v=32
+- **release（41-5）**：regression 14 套＋shots＋push＋.livesmoke41＋PROGRESS
+
+- 41-0 ✅：計畫
+- 41-1 📋：questBoard 家具+drawQuestBoard＋QUESTS 8任務＋startQuests/exitQuests/setQuestUI/claimQuest＋game.js 點看板入口/case quest/Esc/load/fullSave
+- 41-2 📋：#screen-quest HTML/CSS
+- 41-3 📋：test/.quest41.mjs
+- 41-4 📋：字型 ?v=32
+- 41-5 📋：regression＋shots＋push＋livesmoke41＋PROGRESS
