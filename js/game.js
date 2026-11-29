@@ -259,6 +259,7 @@ function beginGame(save, skipIntro) {
   Game.sport = (save.sport && typeof save.sport.n === 'number') ? { n: save.sport.n } : null; /* 第三十九輪 39-1 */
   Game.dance = (save.dance && typeof save.dance.n === 'number') ? { n: save.dance.n } : null; /* 第四十輪 40-1 */
   Game.quest = save.quest && Array.isArray(save.quest.claimed) ? { claimed: save.quest.claimed.filter(x => typeof x === 'string') } : null; /* 第四十一輪 41-1 */
+  Game.shop = save.shop && Array.isArray(save.shop.bought) ? { bought: save.shop.bought.filter(x => typeof x === 'string') } : null; /* 第四十二輪 42-1 */
 
   const p = Game.player;
   p.x = 4.5; p.y = 5.5; p.facing = 'down'; p.walkT = 0; p.walking = false;
@@ -853,7 +854,6 @@ function confirmOrChangeSchool() {
 function fillShopUI() {
   drawShopIcon(document.getElementById('icon-uniform'), 'uniform');
   drawShopIcon(document.getElementById('icon-hat'), 'hat');
-  /* 角色預覽（穿裝備） */
   const pc = document.getElementById('shop-char-canvas');
   const c2 = pc.getContext('2d');
   c2.clearRect(0, 0, pc.width, pc.height);
@@ -873,6 +873,52 @@ function fillShopUI() {
   const ready = Game.gear.uniform && Game.gear.hat;
   document.getElementById('shop-ready-msg').textContent = ready ? '' : '集齊制服＋帽子才能打工喔';
   renderLevelList(ready); /* 第十三輪b：關卡選擇 */
+  fillShopFurn(); /* 第四十二輪 42-1：家具角 */
+}
+
+/* 第四十二輪 42-1：麥當勞家具角——買了才解鎖 build tab 摆放 */
+const SHOP_FURN = { chair: 60, bookshelf: 80, sofa: 150 };
+function shopBought(id) { return !!(Game.shop && Game.shop.bought && Game.shop.bought.includes(id)); }
+function fillShopFurn() {
+  const box = document.getElementById('shop-furn');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const [id, price] of Object.entries(SHOP_FURN)) {
+    const it = BUILD_ITEMS[id];
+    const item = document.createElement('div');
+    item.className = 'shop-furn-item';
+    const cv = document.createElement('canvas'); cv.width = 84; cv.height = 72;
+    const c2 = cv.getContext('2d');
+    const s = Math.min(0.62, 56 / (it.h + (it.w + it.d) * 8));
+    const pv = 96 - it.h / 2;
+    c2.save();
+    c2.translate(42, 38);
+    c2.scale(s, s);
+    c2.translate(-OX, -(OY + pv));
+    it.draw(c2, 3 - it.w / 2, 3 - it.d / 2);
+    c2.restore();
+    const nm = document.createElement('div');
+    nm.className = 'shop-furn-name'; nm.textContent = it.name;
+    const btn = document.createElement('button');
+    btn.className = 'btn shop-buy';
+    if (shopBought(id)) { btn.disabled = true; btn.textContent = '✅ 已購買'; }
+    else { btn.textContent = `購買 ${price}`; btn.onclick = () => buyShopFurn(id); }
+    item.append(cv, nm, btn);
+    box.appendChild(item);
+  }
+}
+function buyShopFurn(id) {
+  const price = SHOP_FURN[id];
+  if (!price || shopBought(id)) return;
+  if (Game.money < price) { sfx('buzz'); showToast(`💸 錢不夠！${BUILD_ITEMS[id].name}要 ${price} 元`); return; }
+  Game.money -= price;
+  if (!Game.shop) Game.shop = { bought: [] };
+  Game.shop.bought.push(id);
+  saveGame(fullSave(Game.stage));
+  sfx('ding');
+  showToast(`🛒 買到${BUILD_ITEMS[id].name}！到建造面板擺放`);
+  syncMoneyUI();
+  fillShopFurn();
 }
 
 function drawShopIcon(cv, kind) {
@@ -1812,8 +1858,8 @@ function floorCard(id, it) {
   c2.save();
   const s = Math.min(0.72, 78 / (it.h + (it.w + it.d) * 8));
   const pv = it.pv ?? (96 - it.h / 2);
-  /* 第二十九輪 29-2：課程解鎖——未選該課程 → 灰卡 + 🔒 */
-  const locked = it.needsCourse && !hasCourse(it.needsCourse);
+  /* 第二十九輪 29-2：課程解鎖；第四十二輪 42-1：商店解鎖——未滿足 → 灰卡 + 🔒 */
+  const locked = (it.needsCourse && !hasCourse(it.needsCourse)) || (it.needsShop && !shopBought(it.needsShop));
   c2.translate(64, 42);
   c2.scale(s, s);
   c2.translate(-OX, -(OY + pv)); /* 視覺中心對齊卡片中央（pv 可自訂，如氣球） */
@@ -1826,14 +1872,14 @@ function floorCard(id, it) {
   if (locked) {
     const hk = document.createElement('div');
     hk.className = 'bi-lock';
-    hk.textContent = `上${COURSE_NAMES[it.needsCourse]}解鎖`;
+    hk.textContent = it.needsShop ? '麥當勞購買解鎖' : `上${COURSE_NAMES[it.needsCourse]}解鎖`;
     item.append(cv, nm, hk);
   } else item.append(cv, nm);
   if (n >= it.max || locked) item.classList.add('dis');
   if (locked) item.classList.add('locked');
   item.onclick = () => {
     sfx('click');
-    if (locked) { showToast(`🔒 先上${COURSE_NAMES[it.needsCourse]}才能解鎖${it.name}`); return; }
+    if (locked) { showToast(it.needsShop ? `🔒 先到麥當勞購買${it.name}才能解鎖` : `🔒 先上${COURSE_NAMES[it.needsCourse]}才能解鎖${it.name}`); return; }
     const cur = countItem(id);
     if (cur >= it.max) { showToast(`已經有 ${cur} 個${it.name}囉～`); return; }
     if (!canPlaceNow()) return;
@@ -1964,6 +2010,7 @@ function fullSave(stage) {
     sport: Game.sport ? { n: Game.sport.n } : null, /* 第三十九輪 39-1：跑次數 */
     dance: Game.dance ? { n: Game.dance.n } : null, /* 第四十輪 40-1：跳舞數 */
     quest: Game.quest && Game.quest.claimed.length ? { claimed: Game.quest.claimed } : null, /* 第四十一輪 41-1：已領任務 */
+    shop: Game.shop && Game.shop.bought.length ? { bought: Game.shop.bought } : null, /* 第四十二輪 42-1：商店買的家具 */
   };
 }
 

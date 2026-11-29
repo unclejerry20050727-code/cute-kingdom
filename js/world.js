@@ -1567,6 +1567,64 @@ function drawQuestBoard(ctx, tx, ty, o = {}) {
   ctx.globalAlpha = saved;
 }
 
+/* 第四十二輪 42-1：扶手椅（1×1 粉藍） */
+function drawChair(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  isoBox(ctx, tx + 0.08, ty + 0.08, 0.84, 0.84, 0, 7, { top: '#E8D9C0', right: '#C9B494', left: '#D6C3A4', lw: 1.8 });
+  isoBox(ctx, tx, ty, 1, 1, 7, 10, { top: '#A8D8EC', right: '#8FC4E0', left: '#9BCBE6', lw: 2.2 });
+  isoBox(ctx, tx, ty, 1, 0.16, 10, 22, { top: '#A8D8EC', right: '#8FC4E0', left: '#9BCBE6', lw: 2.2 });
+  if (!o.ghost) {
+    isoBox(ctx, tx + 0.22, ty + 0.24, 0.56, 0.62, 10, 12, { top: '#C4E6F4', right: '#A8D8EC', left: '#B4DFF0', lw: 1.6 });
+  }
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 1, 1, o);
+  ctx.globalAlpha = saved;
+}
+
+/* 第四十二輪 42-1：書架（1×1 h34 木框+3層彩書） */
+function drawBookshelf(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  isoBox(ctx, tx, ty, 1, 1, 0, 34, { top: '#8A5A3B', right: '#6E452C', left: '#7C4E33', lw: 2.2 });
+  if (!o.ghost) {
+    /* 前左面（ty 面）三層書：1 tile 寬≈35.8px，y 1:1 */
+    ctx.save();
+    faceSpace(ctx, tx, ty, 34, 'ty', 1, 1);
+    const cols = ['#E85A6A', '#5FA8C4', '#F0C05A', '#7BC47F', '#B083E8'];
+    for (let row = 0; row < 3; row++) {
+      const y0 = 3 + row * 10.5;
+      ctx.fillStyle = '#5A3A24';
+      ctx.fillRect(2.5, y0, 30.8, 9);
+      let x = 4;
+      for (let b = 0; b < 4; b++) {
+        const bh = 5.5 + ((row * 4 + b) % 3);
+        ctx.fillStyle = cols[(row * 3 + b) % cols.length];
+        ctx.fillRect(x, y0 + 9 - bh, 5.6, bh);
+        x += 7.2;
+      }
+    }
+    ctx.restore();
+  }
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 1, 1, o);
+  ctx.globalAlpha = saved;
+}
+
+/* 第四十二輪 42-1：沙發（2×1 粉橘+靠背+扶手+坐墊） */
+function drawSofa(ctx, tx, ty, o = {}) {
+  const saved = ctx.globalAlpha;
+  if (o.ghost) ctx.globalAlpha *= 0.62;
+  isoBox(ctx, tx, ty, 2, 1, 0, 8, { top: '#F2A0B5', right: '#E08AA4', left: '#EA97AF', lw: 2.4 });
+  isoBox(ctx, tx, ty, 2, 0.22, 8, 16, { top: '#F2A0B5', right: '#E08AA4', left: '#EA97AF', lw: 2.4 });
+  isoBox(ctx, tx, ty, 0.22, 1, 8, 14, { top: '#F7B7CC', right: '#E598B0', left: '#EFABC0', lw: 2.2 });
+  isoBox(ctx, tx + 1.78, ty, 0.22, 1, 8, 14, { top: '#F7B7CC', right: '#E598B0', left: '#EFABC0', lw: 2.2 });
+  if (!o.ghost) {
+    isoBox(ctx, tx + 0.28, ty + 0.26, 0.64, 0.6, 8, 10.5, { top: '#FFD1DC', right: '#F2A0B5', left: '#F7B7CC', lw: 1.8 });
+    isoBox(ctx, tx + 1.08, ty + 0.26, 0.64, 0.6, 8, 10.5, { top: '#FFD1DC', right: '#F2A0B5', left: '#F7B7CC', lw: 1.8 });
+  }
+  if (o.ghost) ghostFootprint(ctx, tx, ty, 2, 1, o);
+  ctx.globalAlpha = saved;
+}
+
 /* ── 建造品項目錄（floor 類：w/d 為佔格、h 為高度、max 上限、block 是否擋路、layer:'floor' 貼地層） ── */
 const BUILD_ITEMS = {
   bed:     { name: '床',     tab: 'furniture', w: 2, d: 1, h: 30, max: 1, block: true,  draw: drawBed },
@@ -1592,6 +1650,9 @@ const BUILD_ITEMS = {
   track:     { name: '跑道', tab: 'decor', w: 2, d: 1, h: 10, max: 1, block: true, needsCourse: 'sport', draw: drawTrack },
   danceFloor: { name: '舞池地板', tab: 'decor', w: 2, d: 2, h: 8, max: 1, block: true, needsCourse: 'dance', draw: drawDanceFloor },
   questBoard: { name: '任務看板', tab: 'decor', w: 2, d: 1, h: 18, max: 1, block: true, draw: drawQuestBoard },
+  chair:     { name: '扶手椅', tab: 'decor', w: 1, d: 1, h: 22, max: 2, block: true, needsShop: 'chair', draw: drawChair },
+  bookshelf: { name: '書架', tab: 'decor', w: 1, d: 1, h: 34, max: 2, block: true, needsShop: 'bookshelf', draw: drawBookshelf },
+  sofa:      { name: '沙發', tab: 'decor', w: 2, d: 1, h: 16, max: 1, block: true, needsShop: 'sofa', draw: drawSofa },
   /* 第九輪c：地飾（layer:'floor' 貼地層繪製） */
   rug:     { name: '地毯',   tab: 'floor', w: 2, d: 2, h: 6,  max: 2, block: false, layer: 'floor', draw: drawRug },
   doormat: { name: '門墊',   tab: 'floor', w: 1, d: 1, h: 3,  max: 1, block: false, layer: 'floor', draw: drawDoormat },
