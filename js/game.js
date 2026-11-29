@@ -877,7 +877,7 @@ function fillShopUI() {
 }
 
 /* 第四十二輪 42-1：麥當勞家具角——買了才解鎖 build tab 摆放 */
-const SHOP_FURN = { chair: 60, bookshelf: 80, sofa: 150 };
+const SHOP_FURN = { armchair: 60, bookshelf: 80, loveseat: 150 };
 function shopBought(id) { return !!(Game.shop && Game.shop.bought && Game.shop.bought.includes(id)); }
 function fillShopFurn() {
   const box = document.getElementById('shop-furn');

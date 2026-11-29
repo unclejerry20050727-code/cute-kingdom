@@ -931,20 +931,20 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 > 完成（2026-11-29）：小鎮任務系統上線——擺「任務看板」家具（無課程門檻，誰都能擺）→點看板→8 個一次性任務：擺家具3(+50)/釣魚1(+20)/做菜1(+25)/咖啡1(+30)/花束1(+30)/跑步1(+35)/跳舞1(+35)/摸貓3(+40)，達成→領獎按鈕跳動→領錢+存檔。總獎勵 265 元。小遊戲（賺錢）→任務（獎勵）的循環成形。本地 12 項＋regression 14 套＋13 項 live 全過。下一輪候選：🛒 商店系統。
 
 ## 第四十二輪（商店擴充——麥當勞「家具角」）
-> Round 41 任務系統完成。商店（麥當勞小舖）早已存在（制服/帽子/打工）。這輪擴充：新增「家具角」賣 3 件新裝飾家具（書架/鋼琴/沙發），買完→build tab 解鎖可擺。
+> Round 41 任務系統完成。商店（麥當勞小舖）早已存在（制服/帽子/打工）。這輪擴充：新增「家具角」賣 3 件新裝飾家具（扶手椅/書架/雙人沙發），買完→build tab 解鎖可擺。⚠️ 原定「鋼琴」id 與家具課既有 piano/椅子/沙發衝突（既有 drawChair/drawSofa/chair/sofa），已改 id：armchair/loveseat（bookshelf 無衝突保留）。
 
 ### 設計
 - **家具（42-1）**：3 件新 decor（needsShop 門控，未買=灰卡🔒「麥當勞購買解鎖」）
-  - bookshelf 書架📚 1×1 h34 max2 +80／piano 鋼琴🎹 2×1 h14 max1 +120／sofa 沙發🛋️ 2×1 h12 max1 +150
-  - drawBookshelf/drawPiano/drawSofa＋floorCard 支援 needsShop（locked/hint/toast 三分支）
+  - armchair 扶手椅 1×1 h22 max2 +60／bookshelf 書架 1×1 h34 max2 +80／loveseat 雙人沙發 2×1 h16 max1 +150
+  - drawArmchair/drawBookshelf/drawLoveseat＋floorCard 支援 needsShop（locked/hint/toast 三分支）
 - **商店（42-2）**：#shop-furn 家具角（3 項：圖示 canvas 用 floorCard 同投影/名稱/購買鈕）＋fillShopFurn/buyShopFurn（扣錢+存檔+解鎖）＋Game.shop={bought:[ids]}
 - **測試（42-3）**：test/.shop42.mjs（未買鎖定/買不起/買鋼琴-120/重複買無效/解鎖可選/全買-350/存檔/UI 3項/pageErr）＋peek-build 擺飾卡 11→14
 - **字型（42-4）**：重建 + ?v=33
 - **release（42-5）**：regression 15 套＋shots＋push＋.livesmoke42＋PROGRESS
 
-- 42-0 ✅：計畫
-- 42-1 📋：3 家具（drawBookshelf/drawPiano/drawSofa+BUILD_ITEMS needsShop）＋floorCard needsShop 支援
-- 42-2 📋：#shop-furn HTML/CSS＋fillShopFurn/buyShopFurn＋load/fullSave
+- 42-0 ✅ becb978：計畫
+- 42-1 ✅ c2ab8b2+修正：3 商店家具（armchair 扶手椅60/bookshelf 書架80/loveseat 雙人沙發150；drawArmchair/drawBookshelf(3層彩書)/drawLoveseat）＋BUILD_ITEMS needsShop門控＋floorCard 商店鎖定＋SHOP_FURN/fillShopFurn/buyShopFurn＋load/fullSave Game.shop.bought（⚠️首版 chair/sofa 與家具課衝突，改名修正）
+- 42-2 ✅ db0dafd：#shop-furn 家具角 HTML/CSS
 - 42-3 📋：test/.shop42.mjs
 - 42-4 📋：字型 ?v=33
 - 42-5 📋：regression＋shots＋push＋livesmoke42＋PROGRESS
