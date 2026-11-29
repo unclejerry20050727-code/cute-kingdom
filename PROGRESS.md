@@ -991,4 +991,8 @@ commit：`ce02e58` Round23 23-2（js/park3d.js 三組 cp + .smooth22 resync）
 - 44-0 ✅：計畫
 - 44-1 ✅：renderGame 補 4 分支（coffee/flower/sport/dance→renderX，同 cook 模式 setTransform+renderX+return；.scene44 before/after 實證：修前 4 遊戲 canvas 畫房間 [232,206,169]、修後場景背景色精確匹配）
 - 44-2 ✅：test/.scene44.mjs 12 項（**canvas 像素驗證**：5 遊戲 menu 場景背景色精確匹配+make 棒子區 9 點取樣≥8 非背景+房間對照靈敏度+pageErr）＋regression **17 套全 PASS**
-- 44-3 📋：push＋.livesmoke44（live 像素驗證）＋PROGRESS
+- 44-3 ✅：shots 重產（61 張位元組級差異＝動畫幀非決定性，flow/peek-build 不進小遊戲）＋push ec9d4e8＋.livesmoke44 PASS（live 像素：5 遊戲 menu 背景精確匹配+棒子 9/9+4 分支源碼+pageErr 0）
+
+> **第四十四輪完成 ✅**（2026-11-29）：小遊戲場景渲染 bug 修復——renderGame 漏 coffee/flower/sport/dance 4 分支（37-2/38-2/39-2/40-2 的 render 函數是 dead code→canvas 掉進 drawRoom 畫房間，玩家看不到場景與 timing 棒子只能盲按，13 套 regression 全過的盲點＝沒驗「canvas 真畫了場景」）。修復：4 分支補上（同 cook 模式）。驗證：.scene44 12 項 before/after 實證（修前 4 遊戲畫房間 [232,206,169]、修後場景背景色精確匹配+棒子 9/9）＋regression 17 套全 PASS＋.livesmoke44 live PASS。教訓：**場景類功能回歸要加 canvas 像素檢查**（已寫入 ROADMAP 慣例）。
+>
+> 下一輪候選（依 ROADMAP）：1. 🌗 日夜／天氣循環 2. 📸 拍照分享 3. 🎪 節慶活動

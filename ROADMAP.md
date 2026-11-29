@@ -38,3 +38,4 @@
 - 隱藏測試檔 `test/.nameNN.mjs`，regression 套數 +1（目前 16 套）
 - release＝regression 全跑＋shots（如有畫面變更）＋push＋`test/.livesmokeNN.cjs`＋PROGRESS
 - bug 回報→建 bugfix 輪（如 44 輪），修完補 regression 防再犯
+- **場景/畫畫面類功能**：regression 要加 canvas 像素檢查（不能只驗狀態機/UI 文字——44 輪教訓：13 套全過但 4 個小遊戲畫面根本沒畫）
