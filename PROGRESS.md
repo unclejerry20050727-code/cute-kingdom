@@ -1024,3 +1024,33 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 > **第四十五輪完成 ✅**（2026-11-30）：日/夜與天氣循環——建於 28 輪時鐘上（不新增時間狀態）：4 時段（黎明/白天/黃昏/夜晚）天色 + 3 天氣（sunny 50/cloudy 30/rainy 20，午夜抽卡）→ 窗景（天空色 時段×天氣 mixHex、夜間月亮+星星、灰雲+動畫雨絲 clip 窗玻璃）、房間全場景疊色（白天 0 回歸安全/夜 0.24/雨夜 0.30）、地圖雨天雨絲+陰暗、badge 加天氣 emoji、新任務 rain1「窗邊聽雨」（在家聽雨 3 小時 +30，Game.wx.rainH 整點計數）、存檔 weather+wx（舊存檔預設 sunny/0）。驗證：.daylight45 15 項（palette 精確值+窗景/地板/地圖像素+抽卡/計數/存檔）＋regression 18 套全 PASS＋.livesmoke45 live PASS。坑：`poly()` 會 fill（雨絲 clip 改手動 path）；page.evaluate 函式序列化不能引用 Node 端 const（helper 改 addScriptTag 注入頁內）；加任務卡要同步 quest41（9 卡）與 award43（1/9 標題）。
 >
 > 下一輪候選（依 ROADMAP）：1. 📸 拍照分享 2. 🎪 節慶活動
+---
+## 第四十六輪：小遊戲多樣化 🎲（Jerry 回報 2026-11-30：5 個課後挑戰小遊戲「可以正常玩了但過於類似」）
+
+### 背景
+35-40 輪的 5 個課後小遊戲（cook/coffee/flower/sport/dance）場景美術各不同，但**玩法完全相同**：水平 timing 棒（marker 0↔1 往返＋隨機黃金區＋單鈕 N 下）。用戶要求：多樣化、與主題結合、給驚喜。
+
+### 設計（5 種不同機制，全單鈕操作、全與主題結合、獎勵/計數/存檔結構不變）
+| 遊戲 | 舊 | 新機制（主題結合） |
+|---|---|---|
+| 🍳 cook | 水平棒×2 | **火候控制**：垂直火焰計 ping-pong 擺動，點按鎖在「剛好」黃金帶（2 段：熱鍋→主火，第 2 段更快更窄）；鍋下火焰隨火候值真縮放 |
+| ☕ coffee | 水平棒×2 | **萃取停杯**：杯子單調填充（速度/金帶依飲品），點按停流；超杯口＝溢杯自動失敗（杯子本身是儀表） |
+| 💐 flower | 水平棒×3 | **選花轉盤**：8 色花朵輪盤旋轉（每段加速），點按即停，頂端指針對到目標花色＝摘對（3 段＝3 朵花，目標＝花束第 N 朵色） |
+| ⚽ sport | 水平棒×3 | **實時跨欄**：主角自動跑（120→890px），點按跳躍（0.45s 抛物）；dash 3 欄/緩、hurdle 4 欄/中、relay 3 欄/快＋交接區（須在區內再按一次接棒）；撞欄＝絆倒 |
+| 💃 dance | 水平棒×3 | **節奏踩點**：♪ 音符沿落點道下落至拍線，點按踩拍（±34px 命中、±16px PERFECT）；8 拍/歌（waltz 0.9s/salsa 0.7s/break 0.55s 間隔）；miss 3 次＝失敗；result 顯示 PERFECT 數 |
+
+- 輸入契約不變：各畫面單 act 鈕（pointerdown）＋menu 選單 HTML 鈕；失敗回 menu＋toast；result 1.6s 自動回 menu
+- 獎勵/計數器/存檔欄位全不變（quest/award 牆不受影響）；sfx 全用現成（ding/buzz/whoosh/note/tick/whistle/clap/scissors/pop/coin）
+- 移除 5 場景的水平 timing 棒（y148-174）→ .scene44.mjs 的 make 狀態「棒子 9 點」檢查改驗新儀表區域
+- 每場景保留現有美術（廚房/咖啡廳/花店/體育場/舞池），只換儀表與玩法動畫
+
+### 子步驟
+- [ ] 46-0 計劃（本節）
+- [ ] 46-1 cook 火候（updateCook/cookAction/renderCook 火焰計）
+- [ ] 46-2 coffee 停杯（updateCoffee/coffeeAction/renderCoffee 大杯填充）
+- [ ] 46-3 flower 轉盤（updateBouquet/bouquetAction/renderFlower 8 色輪盤）
+- [ ] 46-4 sport 跨欄（updateSport/sportAction/renderSport 實時跑+跳+接力棒）
+- [ ] 46-5 dance 踩點（updateDance/danceAction/renderDance 落點道+判定）
+- [ ] 46-6 test/.variety46.mjs（5 遊戲機制像素+行為斷言）＋.scene44 更新＋回歸 18 套
+- [ ] 46-7 字型重建 v=36（新 CJK）
+- [ ] 46-8 發布：shots＋push＋.livesmoke46＋PROGRESS
