@@ -1455,16 +1455,17 @@ const COOK_RECIPES = [
 ];
 let Cook = null;
 
-function cookNewZone(r) {
-  const z0 = 0.06 + Math.random() * (0.88 - r.zone);
-  return { z0, z1: z0 + r.zone };
+function cookNewZone(r, stage) {
+  const w = r.zone * (stage === 0 ? 1 : 0.65); /* 46-1：第 2 段帶更窄 */
+  const z0 = 0.08 + Math.random() * (0.92 - w);
+  return { z0, z1: z0 + w };
 }
 
 function startCooking() {
   if (!hasCourse('cooking')) { showToast('🍳 先上『烹飪課』才能煮東西喔～'); return; }
   closePetMenu(); /* 第三十六輪 36-2：先收合寵物選單 */
   sfx('pop');
-  Cook = { state: 'menu', t: 0, recipe: null, round: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  Cook = { state: 'menu', t: 0, recipe: null, stage: 0, flame: 0, flameDir: 1, speed: 0, zone: null };
   $('#screen-cook').classList.remove('hidden');
   setSub('cook');
   setCookUI('今天想做什麼？（選食譜）');
@@ -1481,7 +1482,7 @@ function setCookUI(msg) {
   if (!btn || !Cook) return;
   if (rec) rec.classList.toggle('hidden', Cook.state !== 'menu');
   if (Cook.state === 'menu') { btn.textContent = '🍳 選食譜'; btn.disabled = true; btn.classList.remove('hot'); }
-  else if (Cook.state === 'cook') { btn.textContent = '🔥 停火！'; btn.disabled = false; btn.classList.add('hot'); }
+  else if (Cook.state === 'cook') { btn.textContent = '🔥 鎖火候！'; btn.disabled = false; btn.classList.add('hot'); }
   else { btn.textContent = '✨ 完成～'; btn.disabled = true; btn.classList.remove('hot'); }
   if (msg) $('#cook-msg').textContent = msg;
 }
@@ -1490,20 +1491,19 @@ function cookPick(id) {
   if (!Cook || Cook.state !== 'menu') return;
   const r = COOK_RECIPES.find(x => x.id === id);
   if (!r) return;
-  Cook.recipe = r; Cook.round = 0;
-  Cook.mark = 0; Cook.dir = 1; Cook.speed = r.speed;
-  Cook.zone = cookNewZone(r);
+  Cook.recipe = r; Cook.stage = 0;
+  Cook.flame = 0; Cook.flameDir = 1; Cook.speed = r.speed * 0.65; /* 46-1：火焰計速度（比舊棒慢） */
+  Cook.zone = cookNewZone(r, 0);
   Cook.state = 'cook'; Cook.t = 0;
   sfx('click');
-  setCookUI(`開始做 ${r.emoji} ${r.name}！停兩次黃金區～`);
+  setCookUI(`開始做 ${r.emoji} ${r.name}！把火焰停在金黃「剛好」帶～`);
 }
 
 function cookAction() {
   if (!Cook || Cook.state !== 'cook') return;
-  if (Cook.mark >= Cook.zone.z0 && Cook.mark <= Cook.zone.z1) {
-    Cook.round += 1;
-    sfx('ding');
-    if (Cook.round >= 2) {
+  if (Cook.flame >= Cook.zone.z0 && Cook.flame <= Cook.zone.z1) {
+    Cook.stage += 1;
+    if (Cook.stage >= 2) {
       const r = Cook.recipe;
       Game.money += r.coins;
       Game.cook = Game.cook || { n: 0, dishes: { rice: 0, soup: 0, grill: 0 } };
@@ -1512,16 +1512,19 @@ function cookAction() {
       Game.cook.dishes[r.id] = (Game.cook.dishes[r.id] || 0) + 1;
       saveGame(fullSave(Game.stage));
       Cook.state = 'result'; Cook.t = 0;
+      sfx('ding');
       setCookUI(`🎉 ${r.emoji} ${r.name}完成！+${r.coins} 元（目前共做 ${Game.cook.n} 道菜）`);
     } else {
-      Cook.zone = cookNewZone(Cook.recipe);
-      Cook.speed = Cook.recipe.speed * 1.35; /* 第 2 下更快 */
-      setCookUI('漂亮！火力加大，第二下準備～');
+      sfx('ding');
+      showToast('✅ 熱鍋剛好！主火段準備～');
+      Cook.zone = cookNewZone(Cook.recipe, 1);
+      Cook.speed = Cook.recipe.speed * 0.65 * 1.35; /* 第 2 段更快 */
+      setCookUI('火力加大，第二段準備～');
     }
   } else {
     Cook.state = 'menu'; Cook.t = 0;
     sfx('buzz');
-    setCookUI('💨 燒焦了…再來一次～');
+    setCookUI(Cook.flame < Cook.zone.z0 ? '🥶 火候不足…食材沒熟～' : '🔥 燒焦了…再來一次～');
   }
 }
 
@@ -1529,9 +1532,9 @@ function updateCook(dt) {
   if (!Cook) return;
   Cook.t += dt;
   if (Cook.state === 'cook') {
-    Cook.mark += Cook.dir * Cook.speed * dt;
-    if (Cook.mark > 1) { Cook.mark = 2 - Cook.mark; Cook.dir = -1; }
-    else if (Cook.mark < 0) { Cook.mark = -Cook.mark; Cook.dir = 1; }
+    Cook.flame += Cook.flameDir * Cook.speed * dt;
+    if (Cook.flame > 1) { Cook.flame = 2 - Cook.flame; Cook.flameDir = -1; }
+    else if (Cook.flame < 0) { Cook.flame = -Cook.flame; Cook.flameDir = 1; }
   } else if (Cook.state === 'result' && Cook.t >= 1.6) {
     Cook.state = 'menu'; Cook.t = 0; Cook.recipe = null;
     setCookUI('接下來想做什麼？（選食譜）');
@@ -1547,15 +1550,16 @@ const COFFEE_DRINKS = [
 let Coffee = null;
 
 function coffeeNewZone(r) {
-  const z0 = 0.06 + Math.random() * (0.88 - r.zone);
-  return { z0, z1: z0 + r.zone };
+  const w = r.zone;
+  const z0 = 0.10 + Math.random() * (0.78 - w); /* 46-2：金帶頂部 ≤78%，留溢杯反應時間 */
+  return { z0, z1: z0 + w };
 }
 
 function startCoffee() {
   if (!hasCourse('coffee')) { showToast('☕ 要先上『咖啡課』才能用咖啡機喔～'); return; }
   closePetMenu(); /* 第三十六輪：先收合寵物選單 */
   sfx('pop');
-  Coffee = { state: 'menu', t: 0, recipe: null, round: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  Coffee = { state: 'menu', t: 0, recipe: null, fill: 0, speed: 0, zone: null };
   $('#screen-coffee').classList.remove('hidden');
   setSub('coffee');
   setCoffeeUI('今天想做什麼？（選飲品）');
@@ -1572,7 +1576,7 @@ function setCoffeeUI(msg) {
   if (!btn || !Coffee) return;
   if (rec) rec.classList.toggle('hidden', Coffee.state !== 'menu');
   if (Coffee.state === 'menu') { btn.textContent = '☕ 選飲品'; btn.disabled = true; btn.classList.remove('hot'); }
-  else if (Coffee.state === 'cook') { btn.textContent = Coffee.round === 0 ? '🫘 磨豆！' : '⏱️ 停萃取！'; btn.disabled = false; btn.classList.add('hot'); }
+  else if (Coffee.state === 'cook') { btn.textContent = '🫗 停流！'; btn.disabled = false; btn.classList.add('hot'); }
   else { btn.textContent = '✨ 完成～'; btn.disabled = true; btn.classList.remove('hot'); }
   if (msg) $('#coffee-msg').textContent = msg;
 }
@@ -1581,37 +1585,29 @@ function coffeePick(id) {
   if (!Coffee || Coffee.state !== 'menu') return;
   const r = COFFEE_DRINKS.find(x => x.id === id);
   if (!r) return;
-  Coffee.recipe = r; Coffee.round = 0;
-  Coffee.mark = 0; Coffee.dir = 1; Coffee.speed = r.speed;
+  Coffee.recipe = r;
+  Coffee.fill = 0; Coffee.speed = r.speed * 0.42; /* 46-2：填充速度（杯/秒） */
   Coffee.zone = coffeeNewZone(r);
   Coffee.state = 'cook'; Coffee.t = 0;
   sfx('grind');
-  setCoffeeUI(`開始做 ${r.emoji} ${r.name}！先磨豆、再停萃取～`);
+  setCoffeeUI(`開始做 ${r.emoji} ${r.name}！杯到金黃帶時停流（小心溢杯）～`);
 }
 
 function coffeeAction() {
   if (!Coffee || Coffee.state !== 'cook') return;
-  if (Coffee.mark >= Coffee.zone.z0 && Coffee.mark <= Coffee.zone.z1) {
-    Coffee.round += 1;
-    if (Coffee.round >= 2) {
-      const r = Coffee.recipe;
-      Game.money += r.coins;
-      Game.coffee = Game.coffee || { n: 0 };
-      Game.coffee.n += 1;
-      saveGame(fullSave(Game.stage));
-      Coffee.state = 'result'; Coffee.t = 0;
-      sfx('ding');
-      setCoffeeUI(`🎉 ${r.emoji} ${r.name}完成！+${r.coins} 元（目前共做 ${Game.coffee.n} 杯）`);
-    } else {
-      sfx('grind');
-      Coffee.zone = coffeeNewZone(Coffee.recipe);
-      Coffee.speed = Coffee.recipe.speed * 1.35; /* 第 2 下更快 */
-      setCoffeeUI('漂亮！磨好了，準備停萃取（第二下更快）～');
-    }
+  if (Coffee.fill >= Coffee.zone.z0 && Coffee.fill <= Coffee.zone.z1) {
+    const r = Coffee.recipe;
+    Game.money += r.coins;
+    Game.coffee = Game.coffee || { n: 0 };
+    Game.coffee.n += 1;
+    saveGame(fullSave(Game.stage));
+    Coffee.state = 'result'; Coffee.t = 0;
+    sfx('ding');
+    setCoffeeUI(`🎉 ${r.emoji} ${r.name}完成！+${r.coins} 元（目前共做 ${Game.coffee.n} 杯）`);
   } else {
     Coffee.state = 'menu'; Coffee.t = 0;
     sfx('buzz');
-    setCoffeeUI('💨 溢出了…再來一次～');
+    setCoffeeUI(Coffee.fill < Coffee.zone.z0 ? '🥛 還不夠…味道太淡～' : '💨 太飽了…再來一次～');
   }
 }
 
@@ -1619,9 +1615,12 @@ function updateCoffee(dt) {
   if (!Coffee) return;
   Coffee.t += dt;
   if (Coffee.state === 'cook') {
-    Coffee.mark += Coffee.dir * Coffee.speed * dt;
-    if (Coffee.mark > 1) { Coffee.mark = 2 - Coffee.mark; Coffee.dir = -1; }
-    else if (Coffee.mark < 0) { Coffee.mark = -Coffee.mark; Coffee.dir = 1; }
+    Coffee.fill += Coffee.speed * dt;
+    if (Coffee.fill > 1.03) { /* 溢杯自動失敗 */
+      Coffee.state = 'menu'; Coffee.t = 0;
+      sfx('buzz');
+      setCoffeeUI('💦 溢杯了…再來一次～');
+    }
   } else if (Coffee.state === 'result' && Coffee.t >= 1.6) {
     Coffee.state = 'menu'; Coffee.t = 0; Coffee.recipe = null;
     setCoffeeUI('接下來想做什麼？（選飲品）');
@@ -1657,8 +1656,9 @@ function renderCook(ctx, t) {
     ctx.fillStyle = Cook.recipe.id === 'rice' ? '#FFF1CE' : (Cook.recipe.id === 'soup' ? '#F08A5A' : '#E8A855');
     ctx.beginPath(); ctx.ellipse(640, 290, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
   }
-  if (cooking) { /* 鍋下火焰＋蒸汽 */
-    for (let i = 0; i < 4; i++) { const fx = 616 + i * 16, fh = 8 + Math.sin(t * 14 + i * 1.7) * 4; ctx.fillStyle = i % 2 ? '#FFB84D' : '#F0703A'; ctx.beginPath(); ctx.moveTo(fx, 302); ctx.quadraticCurveTo(fx + 6, 302 - fh, fx + 12, 302); ctx.fill(); }
+  if (cooking) { /* 鍋下火焰＋蒸汽（火焰大小隨火候值，46-1） */
+    const fh0 = 5 + Cook.flame * 15;
+    for (let i = 0; i < 4; i++) { const fx = 616 + i * 16, fh = fh0 + Math.sin(t * 14 + i * 1.7) * 4; ctx.fillStyle = i % 2 ? '#FFB84D' : '#F0703A'; ctx.beginPath(); ctx.moveTo(fx, 302); ctx.quadraticCurveTo(fx + 6, 302 - fh, fx + 12, 302); ctx.fill(); }
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     for (let i = 0; i < 3; i++) { const sy = 268 - ((t * 26 + i * 22) % 66), sx = 640 + (i - 1) * 16 + Math.sin(t * 2.4 + i) * 5; ctx.globalAlpha = Math.max(0, 1 - (268 - sy) / 66); ctx.beginPath(); ctx.arc(sx, sy, 5 + i, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = 1;
@@ -1692,20 +1692,27 @@ function renderCook(ctx, t) {
   ctx.beginPath(); ctx.arc(hx, hy - 14, 11, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 
-  /* timing bar（cook 狀態） */
+  /* 火候計（垂直，46-1）：火焰 ping-pong 擺動，點按鎖在「剛好」金黃帶 */
   if (cooking) {
-    const bx = 300, by = 148, bw = 380;
-    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    const gx = 826, gy = 190, gw = 34, gh = 200;
+    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, gx, gy, gw, gh, 14); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
-    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Cook.zone.z0 * bw, by + 3, (Cook.zone.z1 - Cook.zone.z0) * bw, 20);
-    ctx.restore();
-    const mx = bx + Cook.mark * bw;
-    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
-    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
-    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(`第 ${Cook.round + 1} / 2 下`, bx + bw + 14, by + 13);
+    const tx = gx + 8, ty = gy + 8, tw = gw - 16, th = gh - 16; /* 內軌 184px */
+    ctx.fillStyle = '#3E2E1E'; roundRectPath(ctx, tx, ty, tw, th, 8); ctx.fill();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(tx, ty + (1 - Cook.zone.z1) * th, tw, (Cook.zone.z1 - Cook.zone.z0) * th); /* 金黃「剛好」帶 */
+    const fy = ty + (1 - Cook.flame) * th; /* 火焰指標（1＝頂） */
+    const fcol = Cook.flame < 0.33 ? '#8FC7E8' : Cook.flame < 0.66 ? '#FFB84D' : '#F0703A';
+    ctx.fillStyle = fcol;
+    ctx.beginPath();
+    ctx.moveTo(gx + gw / 2, fy - 11);
+    ctx.quadraticCurveTo(gx + gw / 2 + 10, fy - 2, gx + gw / 2 + 5, fy + 6);
+    ctx.quadraticCurveTo(gx + gw / 2, fy + 12, gx + gw / 2 - 5, fy + 6);
+    ctx.quadraticCurveTo(gx + gw / 2 - 10, fy - 2, gx + gw / 2, fy - 11);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(gx + gw / 2, fy + 2, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔥 火候', gx + gw / 2, gy - 16);
+    ctx.fillText(`第 ${Cook.stage + 1}/2 段`, gx + gw / 2, gy + gh + 16);
   }
 
   /* 菜單黑板（menu 狀態） */
@@ -1783,9 +1790,9 @@ function renderCoffee(ctx, t) {
   ctx.fillStyle = '#C8D0D8'; roundRectPath(ctx, 620, 178, 150, 148, 14); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 632, 188, 126, 22, 8); ctx.fill(); /* 豆槽 */
-  if (brewing && Coffee.round === 0) { /* 磨豆中：豆子在跳 */
+  if (brewing) { /* 磨好的豆子在槽裡（46-2） */
     ctx.fillStyle = '#5A3A22';
-    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(650 + i * 18, 199 + Math.abs(Math.sin(t * 16 + i)) * -5, 4, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(650 + i * 18, 199, 4, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.fillStyle = '#FFF8F0'; ctx.beginPath(); ctx.arc(700, 240, 17, 0, Math.PI * 2); ctx.fill(); /* 計量表 */
   ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
@@ -1798,17 +1805,33 @@ function renderCoffee(ctx, t) {
   ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.strokeStyle = '#3A2A1A'; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(720, 300); ctx.lineTo(748, 306); ctx.stroke();
-  /* 杯架＋杯子 */
+  /* 杯架＋大杯（46-2：杯子＝萃取量杯） */
   ctx.fillStyle = '#8FA0AD'; roundRectPath(ctx, 656, 316, 88, 10, 4); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  const fillC = Coffee && Coffee.recipe ? (Coffee.recipe.id === 'americano' ? '#4A2E1E' : Coffee.recipe.id === 'latte' ? '#C89B6A' : '#7A4A2B') : '#4A2E1E';
   ctx.fillStyle = '#FFF8F0';
-  ctx.beginPath(); ctx.moveTo(676, 344); ctx.lineTo(716, 344); ctx.lineTo(711, 366); ctx.lineTo(681, 366); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-  if (brewing && Coffee.round >= 1) { /* 萃取中：咖啡流 */
+  ctx.beginPath(); ctx.moveTo(672, 318); ctx.lineTo(728, 318); ctx.lineTo(722, 378); ctx.lineTo(678, 378); ctx.closePath(); ctx.fill();
+  if (brewing) {
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(672, 318); ctx.lineTo(728, 318); ctx.lineTo(722, 378); ctx.lineTo(678, 378); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = 'rgba(255,217,138,0.55)'; /* 金黃「剛好」帶（先畫，讓玩家看到目標） */
+    ctx.fillRect(668, 374 - Coffee.zone.z1 * 52, 64, (Coffee.zone.z1 - Coffee.zone.z0) * 52);
+    const fh = Math.min(1.05, Coffee.fill) * 52; /* 填充（底 374，滿 322） */
+    ctx.fillStyle = fillC; ctx.fillRect(668, 374 - fh, 64, fh + 4);
+    if (fh > 2) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(700, 374 - fh, 24, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    /* 咖啡流（出水口→液面） */
+    const ySurf = 374 - Math.min(1, Coffee.fill) * 52;
     ctx.strokeStyle = '#4A2E1E'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(696, 314); ctx.lineTo(696, 342); ctx.moveTo(704, 314); ctx.lineTo(704, 342); ctx.stroke();
-    ctx.fillStyle = '#6B4226'; ctx.beginPath(); ctx.ellipse(700, 344, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(696, 314); ctx.lineTo(696, ySurf); ctx.moveTo(704, 314); ctx.lineTo(704, ySurf); ctx.stroke();
+    if (Coffee.fill > 1) { ctx.fillStyle = '#6B4226'; ctx.beginPath(); ctx.ellipse(700, 318, 30, 5, 0, 0, Math.PI * 2); ctx.fill(); } /* 溢杯 */
+    ctx.fillStyle = '#FFF6E8'; roundRectPath(ctx, 656, 386, 88, 22, 10); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); /* 46-3b：標籤底提對比 */
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 13px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`填充 ${Math.min(100, Math.round(Coffee.fill * 100))}%`, 700, 397);
   }
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(672, 318); ctx.lineTo(728, 318); ctx.lineTo(722, 378); ctx.lineTo(678, 378); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(732, 348, 10, -Math.PI / 2, Math.PI / 2); ctx.stroke(); /* 杯把 */
   if (brewing) { /* 蒸汽 */
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     for (let i = 0; i < 3; i++) { const sy = 336 - ((t * 26 + i * 20) % 60), sx = 700 + (i - 1) * 12 + Math.sin(t * 2.4 + i) * 5; ctx.globalAlpha = Math.max(0, 1 - (336 - sy) / 60); ctx.beginPath(); ctx.arc(sx, sy, 4 + i, 0, Math.PI * 2); ctx.fill(); }
@@ -1858,20 +1881,12 @@ function renderCoffee(ctx, t) {
   ctx.fillStyle = '#8A5A3B'; ctx.beginPath(); ctx.arc(hx, hy - 2, 3, 0, Math.PI * 2); ctx.fill(); /* 小 logo */
   ctx.restore();
 
-  /* timing bar（cook 狀態） */
+  /* 提示牌（brewing 狀態，46-2） */
   if (brewing) {
-    const bx = 300, by = 148, bw = 380;
-    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 320, 120, 300, 40, 10); ctx.fill(); /* 46-3b：避機器角（620,178） */
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
-    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Coffee.zone.z0 * bw, by + 3, (Coffee.zone.z1 - Coffee.zone.z0) * bw, 20);
-    ctx.restore();
-    const mx = bx + Coffee.mark * bw;
-    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
-    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
-    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(`${Coffee.round === 0 ? '磨豆' : '萃取'} ${Coffee.round + 1} / 2`, bx + bw + 14, by + 13);
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 16px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🫗 杯到金黃帶時停流！', 470, 141);
   }
 
   /* 菜單黑板（menu 狀態） */
@@ -1893,19 +1908,17 @@ const FLOWER_BUNDLES = [
   { id: 'mixed', name: '野花籃', emoji: '🌼', coins: 30, zone: 0.22, speed: 2.0, flowers: ['#E85A6A', '#FFF6E8', '#FFD98A'] },
   { id: 'crown', name: '花冠', emoji: '🌸', coins: 50, zone: 0.15, speed: 2.6, flowers: ['#F5A8C0', '#FFF6E8', '#F5A8C0'] },
 ];
-const FLOWER_STAGES = ['剪枝', '綁束', '裝飾'];
+const FLOWER_WHEEL = ['#E85A6A', '#FFF6E8', '#FFD98A', '#F5A8C0', '#FF9E6A', '#A8D98A', '#6FC3E8', '#B083E8']; /* 46-3：8 色輪盤（所有花束色 ⊆ 輪盤） */
+const FLOWER_WHEEL_NAMES = { '#E85A6A': '紅', '#FFF6E8': '米白', '#FFD98A': '黃', '#F5A8C0': '粉', '#FF9E6A': '橘', '#A8D98A': '綠', '#6FC3E8': '藍', '#B083E8': '紫' };
 let Bouquet = null;
-function bouquetNewStage(st) {
-  Bouquet.t = 0; Bouquet.stage = st;
-  Bouquet.mark = st === 0 ? 0 : 1; Bouquet.dir = 1;
-  Bouquet.speed = Bouquet.recipe.speed * Math.pow(1.2, st);
-  const zc = 0.15 + Math.random() * (0.7 - Bouquet.recipe.zone);
-  Bouquet.zone = { z0: Math.max(0.06, zc - Bouquet.recipe.zone / 2), z1: Math.min(0.94, zc + Bouquet.recipe.zone / 2) };
+function bouquetWheelSector(spin) { /* 46-3：頂端指針對到的顏色扇區（0＝正上方，順時針） */
+  const a = ((-spin % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  return Math.floor(a / (Math.PI / 4)) % 8;
 }
 function startBouquet() {
   if (Game.sub !== 'free') return;
   if (!hasCourse('flower')) { showToast('💐 先上『花藝課』才能插花喔～'); sfx('buzz'); return; }
-  Bouquet = { state: 'menu', t: 0, recipe: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  Bouquet = { state: 'menu', t: 0, recipe: null, stage: 0, doneN: 0, spin: 0, spinSpeed: 0 };
   setSub('flower'); setFlowerUI();
   $('#screen-flower').classList.remove('hidden');
   sfx('pop');
@@ -1925,8 +1938,8 @@ function setFlowerUI(overrideMsg) {
   } else if (Bouquet.state === 'make') {
     recs.classList.add('hidden');
     act.disabled = false; act.classList.add('hot');
-    act.textContent = ['✂️ 剪！', '🎀 綁！', '✨ 裝飾！'][Bouquet.stage];
-    msg.textContent = Bouquet.stage === 0 ? `開始插 ${Bouquet.recipe.emoji} ${Bouquet.recipe.name}！三下：剪枝→綁束→裝飾～` : '把標記停在金黃區！';
+    act.textContent = '🎯 停輪！';
+    msg.textContent = `開始插 ${Bouquet.recipe.emoji} ${Bouquet.recipe.name}！指針對到中央目標色就停～`;
   } else {
     recs.classList.add('hidden');
     act.disabled = true; act.classList.remove('hot'); act.textContent = '🌸 完成';
@@ -1938,30 +1951,35 @@ function bouquetPick(id) {
   if (!Bouquet || Bouquet.state !== 'menu') return;
   Bouquet.recipe = FLOWER_BUNDLES.find(r => r.id === id);
   if (!Bouquet.recipe) return;
-  Bouquet.state = 'make';
-  sfx('pop'); bouquetNewStage(0); setFlowerUI();
+  Bouquet.state = 'make'; Bouquet.t = 0; Bouquet.stage = 0; Bouquet.doneN = 0;
+  Bouquet.spin = Math.random() * Math.PI * 2; Bouquet.spinSpeed = 1.6; /* 46-3：rad/s，每段加速 */
+  sfx('scissors');
+  setFlowerUI(`開始插 ${Bouquet.recipe.emoji} ${Bouquet.recipe.name}！指針對到目標色就停（1/3：${FLOWER_WHEEL_NAMES[Bouquet.recipe.flowers[0]]}）～`);
 }
 function bouquetAction() {
   if (!Bouquet || Bouquet.state !== 'make') return;
-  if (Bouquet.mark >= Bouquet.zone.z0 && Bouquet.mark <= Bouquet.zone.z1) {
-    if (Bouquet.stage < 2) {
-      sfx('scissors'); showToast(['漂亮！接著綁束～', '漂亮！最後裝飾～'][Bouquet.stage]);
-      bouquetNewStage(Bouquet.stage + 1);
-    } else {
+  const target = Bouquet.recipe.flowers[Bouquet.stage];
+  const got = FLOWER_WHEEL[bouquetWheelSector(Bouquet.spin)]; /* 46-3：頂端指針顏色 */
+  if (got === target) {
+    Bouquet.doneN = Bouquet.stage + 1;
+    if (Bouquet.stage >= 2) {
       sfx('ding'); Game.money += Bouquet.recipe.coins;
       if (!Game.flower) Game.flower = { n: 0 };
       Game.flower.n += 1;
       Bouquet.state = 'result'; Bouquet.t = 0;
       saveGame(fullSave(Game.stage));
+      setFlowerUI();
+    } else {
+      sfx('ding');
+      Bouquet.stage += 1; Bouquet.spinSpeed = 1.6 + Bouquet.stage * 0.8;
+      showToast(`✅ 摘到${FLOWER_WHEEL_NAMES[got]}花！（${Bouquet.doneN}/3）`);
+      setFlowerUI(`漂亮！轉盤加速～下一個目標：${FLOWER_WHEEL_NAMES[Bouquet.recipe.flowers[Bouquet.stage]]}（${Bouquet.doneN + 1}/3）`);
     }
   } else {
     sfx('buzz');
-    showToast('💨 花枝折斷了…再來一次～');
     Bouquet.state = 'menu';
-    setFlowerUI('💨 花枝折斷了…再來一次～');
-    return;
+    setFlowerUI(`🌫️ 指針對到${FLOWER_WHEEL_NAMES[got]}，目標是${FLOWER_WHEEL_NAMES[target]}…再來一次～`);
   }
-  setFlowerUI();
 }
 function updateBouquet(dt) {
   if (!Bouquet) return;
@@ -1972,9 +1990,7 @@ function updateBouquet(dt) {
   }
   if (Bouquet.state !== 'make') return;
   Bouquet.t += dt;
-  Bouquet.mark += Bouquet.dir * Bouquet.speed * dt;
-  if (Bouquet.mark >= 1) { Bouquet.mark = 1; Bouquet.dir = -1; }
-  if (Bouquet.mark <= 0) { Bouquet.mark = 0; Bouquet.dir = 1; }
+  Bouquet.spin += Bouquet.spinSpeed * dt; /* 46-3：輪盤旋轉 */
 }
 
 /* ══════════ 第三十八輪 38-2：renderFlower——花藝教室場景 ══════════ */
@@ -2060,20 +2076,35 @@ function renderFlower(ctx, t) {
   ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.restore();
 
-  /* timing bar（make 狀態） */
+  /* 46-3：選花轉盤（make 狀態）——點按即停，頂端指針對到中央目標色 */
   if (making) {
-    const bx = 300, by = 148, bw = 380;
-    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
+    /* 上方提示牌（46-3b：上移避免與輪盤撞） */
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 470, 42, 380, 36, 10); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
-    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Bouquet.zone.z0 * bw, by + 3, (Bouquet.zone.z1 - Bouquet.zone.z0) * bw, 20);
-    ctx.restore();
-    const mx = bx + Bouquet.mark * bw;
-    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
-    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
-    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(`${FLOWER_STAGES[Bouquet.stage]} ${Bouquet.stage + 1} / 3`, bx + bw + 14, by + 13);
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🎯 點按停輪，指針對到目標色！', 660, 61);
+    const wx = 770, wy = 190, wr = 88; /* 46-3b：移牆右上（避置物架/工作台/花瓶） */
+    ctx.fillStyle = '#5A3E2B'; ctx.beginPath(); ctx.arc(wx, wy, wr + 4, 0, Math.PI * 2); ctx.fill(); /* 輪盤外框 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    for (let i = 0; i < 8; i++) { /* 8 色扇區（0＝正上方，順時針） */
+      const a0 = -Math.PI / 2 + Bouquet.spin + i * Math.PI / 4;
+      ctx.fillStyle = FLOWER_WHEEL[i];
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.arc(wx, wy, wr, a0, a0 + Math.PI / 4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,62,43,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+      const am = a0 + Math.PI / 8;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(wx + Math.cos(am) * 58, wy + Math.sin(am) * 58, 7, 0, Math.PI * 2); ctx.fill(); /* 扇區花點 */
+      ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+    }
+    const targetC = Bouquet.recipe.flowers[Bouquet.stage];
+    ctx.fillStyle = '#FFF8F0'; ctx.beginPath(); ctx.arc(wx, wy, 24, 0, Math.PI * 2); ctx.fill(); /* 中心軸＝目標色 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = targetC; ctx.beginPath(); ctx.arc(wx, wy, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#E85A6A'; ctx.beginPath(); ctx.moveTo(wx - 13, wy - wr - 22); ctx.lineTo(wx + 13, wy - wr - 22); ctx.lineTo(wx, wy - wr - 4); ctx.closePath(); ctx.fill(); /* 頂端指針 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`🎯 目標：${FLOWER_WHEEL_NAMES[targetC]}`, wx, wy + wr + 24);
+    ctx.fillText(`🌸 ${Bouquet.doneN}/3`, 905, 190);
   }
 
   /* 菜單黑板（menu 狀態） */

@@ -1045,12 +1045,19 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - 每場景保留現有美術（廚房/咖啡廳/花店/體育場/舞池），只換儀表與玩法動畫
 
 ### 子步驟
-- [ ] 46-0 計劃（本節）
-- [ ] 46-1 cook 火候（updateCook/cookAction/renderCook 火焰計）
-- [ ] 46-2 coffee 停杯（updateCoffee/coffeeAction/renderCoffee 大杯填充）
-- [ ] 46-3 flower 轉盤（updateBouquet/bouquetAction/renderFlower 8 色輪盤）
+- [x] 46-0 計劃（本節）✅ 1c6dcc7
+- [x] 46-1 cook 火候（updateCook/cookAction/renderCook 火焰計）
+- [x] 46-2 coffee 停杯（updateCoffee/coffeeAction/renderCoffee 大杯填充）
+- [x] 46-3 flower 轉盤（updateBouquet/bouquetAction/renderFlower 8 色輪盤）
 - [ ] 46-4 sport 跨欄（updateSport/sportAction/renderSport 實時跑+跳+接力棒）
 - [ ] 46-5 dance 踩點（updateDance/danceAction/renderDance 落點道+判定）
-- [ ] 46-6 test/.variety46.mjs（5 遊戲機制像素+行為斷言）＋.scene44 更新＋回歸 18 套
+- [ ] 46-6 test/.variety46.mjs（5 遊戲機制像素+行為斷言）＋.scene44 更新＋回歸套（舊 5 遊戲測試以 variety46 取代）
 - [ ] 46-7 字型重建 v=36（新 CJK）
 - [ ] 46-8 發布：shots＋push＋.livesmoke46＋PROGRESS
+
+### 46 checkpoint（12-01 接手，防 terminated）
+- 46-1/2/3 代碼已完成於 js/mini.js（未 commit），行為測試 .quick46a（cook+coffee 12 項）、.quick46b（flower 8 項）全 PASS。
+- 純行為測試盲點＝**畫面碰撞**（重蹈 44 輪覆轍前補上）：46-3 輪盤(490,240,r104)蓋住提示牌中央文字+置物架右半+工作台角；coffee 提示牌(330,140)與機器角重疊 2px、% 文字對比差。
+- 修法：flower 輪盤移到 (770,190) r88＋提示牌 (470,42)；coffee 提示牌 (320,120)＋% 加標籤底。加像素斷言防回歸。
+- terminated 對策（沿 TERMINATED-ANALYSIS）：edit ≤4KB 一小段一 commit；quick 測試單遊戲；不整檔讀 mini.js（2669 行）只 grep+offset。
+- 新機制關鍵數值（供測試）：cook flame ping-pong 0..1、zone stage0 全寬/stage1 ×0.65；coffee fill 單調 0→1.03 溢杯、zone z1≤0.88、speed=r.speed*0.42；flower spin rad/s 1.6/2.4/3.2、sector=floor((-spin mod 2π)/(π/4))%8、目標=flowers[stage]；sport/dance 見各自實作。
