@@ -1576,6 +1576,7 @@ function setCoffeeUI(msg) {
   if (!btn || !Coffee) return;
   if (rec) rec.classList.toggle('hidden', Coffee.state !== 'menu');
   if (Coffee.state === 'menu') { btn.textContent = '☕ 選飲品'; btn.disabled = true; btn.classList.remove('hot'); }
+  else if (Coffee.state === 'ready') { btn.textContent = '🫗 開始倒！'; btn.disabled = false; btn.classList.add('hot'); } /* 47-1：第一下才開始倒 */
   else if (Coffee.state === 'cook') { btn.textContent = '🫗 停流！'; btn.disabled = false; btn.classList.add('hot'); }
   else { btn.textContent = '✨ 完成～'; btn.disabled = true; btn.classList.remove('hot'); }
   if (msg) $('#coffee-msg').textContent = msg;
@@ -1588,13 +1589,20 @@ function coffeePick(id) {
   Coffee.recipe = r;
   Coffee.fill = 0; Coffee.speed = r.speed * 0.42; /* 46-2：填充速度（杯/秒） */
   Coffee.zone = coffeeNewZone(r);
-  Coffee.state = 'cook'; Coffee.t = 0;
+  Coffee.state = 'ready'; Coffee.t = 0; /* 47-1：先點一下才開始倒（不直接倒） */
   sfx('grind');
-  setCoffeeUI(`開始做 ${r.emoji} ${r.name}！杯到金黃帶時停流（小心溢杯）～`);
+  setCoffeeUI(`選了 ${r.emoji} ${r.name}！點一下開始倒，杯到金黃帶再停流（小心溢杯）～`);
 }
 
 function coffeeAction() {
-  if (!Coffee || Coffee.state !== 'cook') return;
+  if (!Coffee) return;
+  if (Coffee.state === 'ready') { /* 47-1：第一下＝開始倒 */
+    Coffee.state = 'cook'; Coffee.t = 0;
+    sfx('whoosh');
+    setCoffeeUI('☕ 咖啡流起來了——金黃帶按停流！');
+    return;
+  }
+  if (Coffee.state !== 'cook') return;
   if (Coffee.fill >= Coffee.zone.z0 && Coffee.fill <= Coffee.zone.z1) {
     const r = Coffee.recipe;
     Game.money += r.coins;
@@ -1881,12 +1889,12 @@ function renderCoffee(ctx, t) {
   ctx.fillStyle = '#8A5A3B'; ctx.beginPath(); ctx.arc(hx, hy - 2, 3, 0, Math.PI * 2); ctx.fill(); /* 小 logo */
   ctx.restore();
 
-  /* 提示牌（brewing 狀態，46-2） */
-  if (brewing) {
+  /* 提示牌（brewing 狀態，46-2；47-1：ready 態也顯示） */
+  if (brewing || (Coffee && Coffee.state === 'ready')) {
     ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 320, 120, 300, 40, 10); ctx.fill(); /* 46-3b：避機器角（620,178） */
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#FFF6E8'; ctx.font = '800 16px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🫗 杯到金黃帶時停流！', 470, 141);
+    ctx.fillText(brewing ? '🫗 杯到金黃帶時停流！' : '🫗 點一下開始倒咖啡！', 470, 141);
   }
 
   /* 菜單黑板（menu 狀態） */
@@ -1952,7 +1960,7 @@ function bouquetPick(id) {
   Bouquet.recipe = FLOWER_BUNDLES.find(r => r.id === id);
   if (!Bouquet.recipe) return;
   Bouquet.state = 'make'; Bouquet.t = 0; Bouquet.stage = 0; Bouquet.doneN = 0;
-  Bouquet.spin = Math.random() * Math.PI * 2; Bouquet.spinSpeed = 1.6; /* 46-3：rad/s，每段加速 */
+  Bouquet.spin = Math.random() * Math.PI * 2; Bouquet.spinSpeed = 2.4; /* 46-3：rad/s，每段加速；47-4：難度提升（原 1.6） */
   sfx('scissors');
   setFlowerUI(`開始插 ${Bouquet.recipe.emoji} ${Bouquet.recipe.name}！指針對到目標色就停（1/3：${FLOWER_WHEEL_NAMES[Bouquet.recipe.flowers[0]]}）～`);
 }
@@ -1971,7 +1979,7 @@ function bouquetAction() {
       setFlowerUI();
     } else {
       sfx('ding');
-      Bouquet.stage += 1; Bouquet.spinSpeed = 1.6 + Bouquet.stage * 0.8;
+      Bouquet.stage += 1; Bouquet.spinSpeed = 2.4 + Bouquet.stage * 1.0; /* 47-4：2.4/3.4/4.4（原 1.6/2.4/3.2） */
       showToast(`✅ 摘到${FLOWER_WHEEL_NAMES[got]}花！（${Bouquet.doneN}/3）`);
       setFlowerUI(`漂亮！轉盤加速～下一個目標：${FLOWER_WHEEL_NAMES[Bouquet.recipe.flowers[Bouquet.stage]]}（${Bouquet.doneN + 1}/3）`);
     }
@@ -1990,7 +1998,7 @@ function updateBouquet(dt) {
   }
   if (Bouquet.state !== 'make') return;
   Bouquet.t += dt;
-  Bouquet.spin += Bouquet.spinSpeed * dt; /* 46-3：輪盤旋轉 */
+  Bouquet.spin += (Bouquet.spinSpeed + Math.sin(Bouquet.t * 2.0) * Bouquet.spinSpeed * 0.35) * dt; /* 46-3：輪盤旋轉；47-4：快慢擺動（決定性 sin，難度↑） */
 }
 
 /* ══════════ 第三十八輪 38-2：renderFlower——花藝教室場景 ══════════ */
@@ -2158,6 +2166,10 @@ function setSportUI(overrideMsg) {
     msg.textContent = '今天想練什麼？（選賽事）';
     recs.classList.remove('hidden');
     act.disabled = true; act.textContent = '🏃 選賽事'; act.classList.remove('hot');
+  } else if (Runner.state === 'ready') { /* 47-2：第一下才起跑 */
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot'); act.textContent = '🏃 起跑！';
+    msg.textContent = `選了 ${Runner.ev.emoji} ${Runner.ev.name}！點一下起跑` + (Runner.ev.id === 'relay' ? '，交接區內再按一次接棒' : '，點按跳欄');
   } else if (Runner.state === 'run') {
     recs.classList.add('hidden');
     act.disabled = false; act.classList.add('hot');
@@ -2177,10 +2189,13 @@ function sportPick(id) {
   if (!Runner || Runner.state !== 'menu') return;
   Runner.ev = SPRINT_EVENTS.find(e => e.id === id);
   if (!Runner.ev) return;
-  sfx('whistle'); startSportRun();
+  Runner.state = 'ready'; Runner.t = 0; Runner.x = 120; Runner.jt = null; Runner.cleared = []; Runner.relayDone = false; Runner.inZone = false; /* 47-2：站起點等開始 */
+  sfx('whistle'); setSportUI();
 }
 function sportAction() {
-  if (!Runner || Runner.state !== 'run') return;
+  if (!Runner) return;
+  if (Runner.state === 'ready') { startSportRun(); return; } /* 47-2：第一下＝起跑 */
+  if (Runner.state !== 'run') return;
   if (Runner.ev.id === 'relay' && !Runner.relayDone && Runner.inZone) { /* 接力：交接區內點按＝接棒 */
     Runner.relayDone = true;
     sfx('ding'); showToast('🤝 交接成功！全速衝線～');
@@ -2350,9 +2365,9 @@ function renderSport(ctx, t) {
 
 /* ══════════ 第四十輪 40-1：舞蹈課狀態機（三段 timing：拍點/舞步/收尾） ══════════ */
 const DANCE_SONGS = [
-  { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, beat: 0.9, stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] },
-  { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, beat: 0.7, stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] },
-  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, beat: 0.55, stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] },
+  { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, beat: 0.9, offs: [0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.0, 5.5], stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] }, /* 47-3：3/4 拍兩小節＋後半 pickup 連踩 */
+  { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, beat: 0.7, offs: [0, 0.7, 1.4, 1.75, 2.45, 3.15, 3.85, 4.2], stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] }, /* 47-3：長短拍對（mambo 節奏） */
+  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, beat: 0.55, offs: [0, 0.55, 1.1, 1.65, 2.2, 3.3, 3.85, 4.4], stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] }, /* 47-3：快拍＋ 2.2→3.3 freeze 空兩拍 */
 ];
 /* 46-5：節奏踩點——♪ 音符沿落點道掉到拍線，點按踩點（±34px 命中、±16px PERFECT）；8 拍/歌、錯 3 拍失敗 */
 const DANCE_BEATS = 8;
@@ -2368,7 +2383,7 @@ function dancerNewRun() {
   const T = Dancer.song.beat;
   const leadIn = (DANCE_BEAT_Y - DANCE_SPAWN_Y) / DANCE_FALL; /* 首拍到拍線前音符可見的時間 */
   Dancer.notes = [];
-  for (let i = 0; i < DANCE_BEATS; i++) Dancer.notes.push({ hitTime: leadIn + i * T, status: 'pending', perfect: false });
+  for (let i = 0; i < DANCE_BEATS; i++) Dancer.notes.push({ hitTime: leadIn + (Dancer.song.offs ? Dancer.song.offs[i] : i * T), status: 'pending', perfect: false }); /* 47-3：每首自訂節奏 pattern（offs 累積秒數） */
   Dancer.misses = 0; Dancer.perfects = 0; Dancer.hitFx = [];
   setDanceUI();
 }
