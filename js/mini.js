@@ -2350,22 +2350,32 @@ function renderSport(ctx, t) {
 
 /* ══════════ 第四十輪 40-1：舞蹈課狀態機（三段 timing：拍點/舞步/收尾） ══════════ */
 const DANCE_SONGS = [
-  { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, zone: 0.30, speed: 1.4, stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] },
-  { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, zone: 0.22, speed: 2.0, stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] },
-  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, zone: 0.15, speed: 2.6, stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] },
+  { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, beat: 0.9, stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] },
+  { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, beat: 0.7, stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] },
+  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, beat: 0.55, stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] },
 ];
+/* 46-5：節奏踩點——♪ 音符沿落點道掉到拍線，點按踩點（±34px 命中、±16px PERFECT）；8 拍/歌、錯 3 拍失敗 */
+const DANCE_BEATS = 8;
+const DANCE_LANE_X = 450;        /* 落點道中心 x（主角右側空地） */
+const DANCE_BEAT_Y = 470;        /* 拍線 y */
+const DANCE_SPAWN_Y = 300;       /* 音符出生 y */
+const DANCE_FALL = 140;          /* 下落速度 px/s */
+const DANCE_HIT = 34, DANCE_PERF = 16, DANCE_MAXMISS = 3;
 let Dancer = null;
-function dancerNewStage(st) {
-  Dancer.t = 0; Dancer.stage = st;
-  Dancer.mark = st === 0 ? 0 : 1; Dancer.dir = 1;
-  Dancer.speed = Dancer.song.speed * Math.pow(1.2, st);
-  const zc = 0.15 + Math.random() * (0.7 - Dancer.song.zone);
-  Dancer.zone = { z0: Math.max(0.06, zc - Dancer.song.zone / 2), z1: Math.min(0.94, zc + Dancer.song.zone / 2) };
+function dancerNewRun() {
+  Dancer.state = 'beat';
+  Dancer.t = 0;
+  const T = Dancer.song.beat;
+  const leadIn = (DANCE_BEAT_Y - DANCE_SPAWN_Y) / DANCE_FALL; /* 首拍到拍線前音符可見的時間 */
+  Dancer.notes = [];
+  for (let i = 0; i < DANCE_BEATS; i++) Dancer.notes.push({ hitTime: leadIn + i * T, status: 'pending', perfect: false });
+  Dancer.misses = 0; Dancer.perfects = 0; Dancer.hitFx = [];
+  setDanceUI();
 }
 function startDance() {
   if (Game.sub !== 'free') return;
   if (!hasCourse('dance')) { showToast('💃 先上『跳舞課』才能跳舞喔～'); sfx('buzz'); return; }
-  Dancer = { state: 'menu', t: 0, song: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  Dancer = { state: 'menu', t: 0, song: null };
   setSub('dance'); setDanceUI();
   $('#screen-dance').classList.remove('hidden');
   sfx('clap');
@@ -2382,11 +2392,11 @@ function setDanceUI(overrideMsg) {
     msg.textContent = '今天想跳什麼？（選歌曲）';
     recs.classList.remove('hidden');
     act.disabled = true; act.textContent = '💃 選歌曲'; act.classList.remove('hot');
-  } else if (Dancer.state === 'make') {
+  } else if (Dancer.state === 'beat') {
     recs.classList.add('hidden');
     act.disabled = false; act.classList.add('hot');
-    act.textContent = Dancer.song.stages[Dancer.stage];
-    msg.textContent = Dancer.stage === 0 ? `開始 ${Dancer.song.emoji} ${Dancer.song.name}！三下：拍點/舞步/收尾～` : '把標記停在金黃區！';
+    act.textContent = '🎵 踩點！';
+    msg.textContent = `🎵 ${Dancer.song.name}！♪ 掉到拍線時點按踩點（${DANCE_BEATS} 拍、錯 ${DANCE_MAXMISS} 拍失敗）`;
   } else {
     recs.classList.add('hidden');
     act.disabled = true; act.classList.remove('hot'); act.textContent = '🎉 完成';
@@ -2398,30 +2408,47 @@ function dancePick(id) {
   if (!Dancer || Dancer.state !== 'menu') return;
   Dancer.song = DANCE_SONGS.find(s => s.id === id);
   if (!Dancer.song) return;
-  Dancer.state = 'make';
-  sfx('clap'); dancerNewStage(0); setDanceUI();
+  sfx('clap'); dancerNewRun();
 }
 function danceAction() {
-  if (!Dancer || Dancer.state !== 'make') return;
-  if (Dancer.mark >= Dancer.zone.z0 && Dancer.mark <= Dancer.zone.z1) {
-    if (Dancer.stage < 2) {
-      sfx('clap'); showToast(['漂亮！繼續跳～', '好順！最後一步～'][Dancer.stage]);
-      dancerNewStage(Dancer.stage + 1);
-    } else {
-      sfx('ding'); Game.money += Dancer.song.coins;
-      if (!Game.dance) Game.dance = { n: 0 };
-      Game.dance.n += 1;
-      Dancer.state = 'result'; Dancer.t = 0;
-      saveGame(fullSave(Game.stage));
-    }
+  if (!Dancer || Dancer.state !== 'beat') return;
+  const now = Dancer.t;
+  let best = null, bestDist = 1e9;
+  for (const n of Dancer.notes) {
+    if (n.status !== 'pending') continue;
+    const ny = DANCE_BEAT_Y - (n.hitTime - now) * DANCE_FALL;
+    const dist = Math.abs(ny - DANCE_BEAT_Y);
+    if (dist < bestDist) { bestDist = dist; best = n; }
+  }
+  if (best && bestDist <= DANCE_HIT) {
+    best.status = 'hit';
+    const perfect = bestDist <= DANCE_PERF;
+    best.perfect = perfect;
+    if (perfect) { Dancer.perfects++; sfx('ding'); } else sfx('note');
+    Dancer.hitFx.push({ t: now, perfect });
   } else {
+    sfx('pop'); /* 空中空點：不罰（miss 只計漏過的音符） */
+  }
+  checkDanceEnd();
+}
+function checkDanceEnd() {
+  if (!Dancer || Dancer.state !== 'beat') return;
+  if (Dancer.misses >= DANCE_MAXMISS) {
     sfx('buzz');
-    showToast('💫 轉暈了…再來一次～');
+    showToast('💫 錯過拍子太多了…再來一次～');
     Dancer.state = 'menu';
-    setDanceUI('💫 轉暈了…再來一次～');
+    setDanceUI('💫 錯過拍子太多了…再來一次～');
     return;
   }
-  setDanceUI();
+  if (Dancer.notes.every(n => n.status !== 'pending')) {
+    sfx('ding');
+    Game.money += Dancer.song.coins;
+    if (!Game.dance) Game.dance = { n: 0 };
+    Game.dance.n += 1;
+    Dancer.state = 'result'; Dancer.t = 0;
+    saveGame(fullSave(Game.stage));
+    setDanceUI();
+  }
 }
 function updateDance(dt) {
   if (!Dancer) return;
@@ -2430,11 +2457,16 @@ function updateDance(dt) {
     if (Dancer.t > 1.6) { Dancer.state = 'menu'; setDanceUI(); } /* 1.6s 自動回 menu */
     return;
   }
-  if (Dancer.state !== 'make') return;
+  if (Dancer.state !== 'beat') return;
   Dancer.t += dt;
-  Dancer.mark += Dancer.dir * Dancer.speed * dt;
-  if (Dancer.mark >= 1) { Dancer.mark = 1; Dancer.dir = -1; }
-  if (Dancer.mark <= 0) { Dancer.mark = 0; Dancer.dir = 1; }
+  const now = Dancer.t;
+  for (const n of Dancer.notes) { /* 漏過拍線未踩＝miss */
+    if (n.status !== 'pending') continue;
+    const ny = DANCE_BEAT_Y - (n.hitTime - now) * DANCE_FALL;
+    if (ny > DANCE_BEAT_Y + DANCE_HIT) { n.status = 'missed'; Dancer.misses++; sfx('buzz'); }
+  }
+  Dancer.hitFx = Dancer.hitFx.filter(f => now - f.t < 0.6);
+  checkDanceEnd();
 }
 
 /* ══════════ 第四十輪 40-2：renderDance——舞池場景 ══════════ */
@@ -2495,11 +2527,50 @@ function renderDance(ctx, t) {
   const px = 300, py = 502 + Math.sin(t * 3) * 2, s = 1.15;
   ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
   if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s, pose: { id: 'dance', t: t * 2 } });
-  /* 拍點脈衝圈（make） */
-  if (Dancer && Dancer.state === 'make') {
-    const ring = (t * 70) % 46;
-    ctx.strokeStyle = `rgba(255,126,182,${0.7 - ring / 66})`; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(px, py, 34 + ring, 12 + ring * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+  /* 46-5：節奏踩點——♪ 音符落點道（拍線+音符+踩點回饋+3 拍生命） */
+  if (Dancer && Dancer.state === 'beat') {
+    const now = Dancer.t;
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    roundRectPath(ctx, DANCE_LANE_X - 26, DANCE_SPAWN_Y - 12, 52, DANCE_BEAT_Y - DANCE_SPAWN_Y + 46, 20); ctx.fill();
+    const pulse = 0.5 + 0.5 * Math.sin(now * 6);
+    ctx.strokeStyle = `rgba(255,126,182,${0.5 + pulse * 0.5})`; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(DANCE_LANE_X - 52, DANCE_BEAT_Y); ctx.lineTo(DANCE_LANE_X + 52, DANCE_BEAT_Y); ctx.stroke();
+    ctx.strokeStyle = '#FF7EB6'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(DANCE_LANE_X, DANCE_BEAT_Y, 18, 0, Math.PI * 2); ctx.stroke();
+    for (const n of Dancer.notes) {
+      const ny = DANCE_BEAT_Y - (n.hitTime - now) * DANCE_FALL;
+      if (ny < DANCE_SPAWN_Y - 14 || ny > DANCE_BEAT_Y + 60 || n.status === 'hit') continue;
+      const missed = n.status === 'missed';
+      ctx.globalAlpha = missed ? 0.4 : 1;
+      ctx.fillStyle = missed ? '#9AA0A6' : '#FF7EB6';
+      ctx.beginPath(); ctx.arc(DANCE_LANE_X, ny, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FFF8F0'; ctx.font = '800 15px RHR, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('♪', DANCE_LANE_X, ny + 1);
+      ctx.globalAlpha = 1;
+    }
+    for (const f of Dancer.hitFx) {
+      const age = now - f.t, a = Math.max(0, 1 - age / 0.6);
+      ctx.strokeStyle = f.perfect ? `rgba(255,217,138,${a})` : `rgba(255,126,182,${a})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(DANCE_LANE_X, DANCE_BEAT_Y, 18 + age * 60, 0, Math.PI * 2); ctx.stroke();
+      if (f.perfect) {
+        ctx.fillStyle = `rgba(255,184,77,${a})`; ctx.font = '800 16px RHR, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('PERFECT!', DANCE_LANE_X, DANCE_BEAT_Y - 30 - age * 40);
+      }
+    }
+    for (let i = 0; i < DANCE_MAXMISS; i++) { /* 3 拍生命（錯＝變灰） */
+      const used = i < Dancer.misses;
+      ctx.fillStyle = used ? 'rgba(120,120,130,0.5)' : '#FF7EB6';
+      ctx.beginPath(); ctx.arc(382, 428 + i * 26, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    const resolved = Dancer.notes.filter(n => n.status !== 'pending').length;
+    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 16px RHR, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`🎵 ${Math.min(resolved + 1, DANCE_BEATS)}/${DANCE_BEATS}`, DANCE_LANE_X, DANCE_SPAWN_Y - 26);
   }
   /* 完成：彩紙+音符 */
   if (Dancer && Dancer.state === 'result') {
@@ -2511,24 +2582,10 @@ function renderDance(ctx, t) {
       ctx.restore();
     }
     ctx.fillStyle = '#FF7EB6'; ctx.font = '800 30px RHR, sans-serif';
-    ctx.fillText('🎉 PERFECT!', px, py - 110 + Math.sin(t * 4) * 4);
+    ctx.fillText(`🎉 ${Dancer.perfects} PERFECT!`, px, py - 110 + Math.sin(t * 4) * 4);
   }
 
-  /* timing bar（make 狀態） */
-  if (Dancer && Dancer.state === 'make') {
-    const bx2 = 300, by2 = 148, bw = 380;
-    ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx2, by2, bw, 26, 13); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.save(); roundRectPath(ctx, bx2, by2, bw, 26, 13); ctx.clip();
-    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx2 + Dancer.zone.z0 * bw, by2 + 3, (Dancer.zone.z1 - Dancer.zone.z0) * bw, 20);
-    ctx.restore();
-    const mx = bx2 + Dancer.mark * bw;
-    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(mx, by2 - 8); ctx.lineTo(mx, by2 + 34); ctx.stroke();
-    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by2 - 10); ctx.quadraticCurveTo(mx, by2 - 26, mx + 7, by2 - 10); ctx.fill();
-    ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(`${Dancer.song.stages[Dancer.stage]} ${Dancer.stage + 1} / 3`, bx2 + bw + 14, by2 + 13);
-  }
+  /* 46-5：舊 timing 棒已移除（改為上方音符落點道） */
 
   /* 菜單黑板（menu 狀態） */
   if (Dancer && Dancer.state === 'menu') {
