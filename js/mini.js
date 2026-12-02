@@ -1551,7 +1551,7 @@ let Coffee = null;
 
 function coffeeNewZone(r) {
   const w = r.zone;
-  const z0 = 0.10 + Math.random() * (0.78 - w); /* 46-2：金帶頂部 ≤78%，留溢杯反應時間 */
+  const z0 = 0.10 + Math.random() * (0.68 - w); /* 46-2：金帶頂部 ≤78%（46-8 修正：原 0.78-w 實為 z1≤88%），留溢杯反應時間 */
   return { z0, z1: z0 + w };
 }
 
