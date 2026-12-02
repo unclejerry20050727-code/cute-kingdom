@@ -1049,15 +1049,25 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - [x] 46-1 cook 火候（updateCook/cookAction/renderCook 火焰計）
 - [x] 46-2 coffee 停杯（updateCoffee/coffeeAction/renderCoffee 大杯填充）
 - [x] 46-3 flower 轉盤（updateBouquet/bouquetAction/renderFlower 8 色輪盤）
-- [ ] 46-4 sport 跨欄（updateSport/sportAction/renderSport 實時跑+跳+接力棒）
-- [ ] 46-5 dance 踩點（updateDance/danceAction/renderDance 落點道+判定）
-- [ ] 46-6 test/.variety46.mjs（5 遊戲機制像素+行為斷言）＋.scene44 更新＋回歸套（舊 5 遊戲測試以 variety46 取代）
-- [ ] 46-7 字型重建 v=36（新 CJK）
-- [ ] 46-8 發布：shots＋push＋.livesmoke46＋PROGRESS
+- [x] 46-4 sport 跨欄（updateSport/sportAction/renderSport 實時跑+跳+接力棒）✅ 86b7add
+- [x] 46-5 dance 踩點（updateDance/danceAction/renderDance 落點道+判定）✅ dc5bedd
+- [x] 46-6 test/.variety46.mjs（55 項：5 遊戲機制行為+像素）＋.scene44 探測點隨新儀表更新＋git rm 舊 5 遊戲測試 ✅ 94ee082
+- [x] 46-7 字型重建 v=36（新 CJK 全收錄驗證）✅ 39cfd6e
+- [x] 46-8 發布：shots 重拍（flow+peek-build 全過，60 檔 diff 皆動畫/相機相位，逐檔比對確認非渲染回歸→checkout 還原）＋push＋.livesmoke46 全過＋本節收尾 ✅ b48ea69
+
+### 46 完成總結
+- **5 新機制上線**：火候控制🔥/萃取停杯🫗/選花轉盤🎯/實時跨欄🦘/節奏踩點🎵——同一單鈕契約，玩法全不同
+- **回歸 13/13 全 PASS**：award43/course29/course30/daylight45/fish32/fish33/fish34/park31/pet36/quest41/route21(診斷)/scene44/shop42 ＋ variety46（55 項新機制測試）
+- **flow.mjs + peek-build.mjs 全過**；shots 60 檔 diff 排查＝手繪固定種子/相機跟隨相位差（非渲染回歸，已還原）
+- **livesmoke46 部署驗證 10/10**：SPORT_BATON/dancerNewRun/cookNewZone 2 段 source、5 遊戲行為（按鈕/音符/欄數）、字型 v36、pageErr 0
+- **46-8 偵測出 2 bug 並修**：① coffee 金帶公式 z1 實為 ≤0.88 與設計 0.78 不符（0.78-w→0.68-w）② livesmoke 字型檢查在首 paint 前跑抓不到請求（改強制 RHR 700 渲染+reflow+fonts.ready）
+- **headless 半速教訓**：rAF loop 實測約半速且忽快忽慢→時間斷言用「兩點 delta>門檻」不用絕對值；set 狀態+call update 要同一 page.evaluate 原子化
+
+> **第 46 輪完成 ✅**——課後小遊戲五種新機制（火候/停杯/轉盤/跨欄/踩點）全部上線，回歸+部署驗證全過。
 
 ### 46 checkpoint（12-01 接手，防 terminated）
 - 46-1/2/3 代碼已完成於 js/mini.js（未 commit），行為測試 .quick46a（cook+coffee 12 項）、.quick46b（flower 8 項）全 PASS。
 - 純行為測試盲點＝**畫面碰撞**（重蹈 44 輪覆轍前補上）：46-3 輪盤(490,240,r104)蓋住提示牌中央文字+置物架右半+工作台角；coffee 提示牌(330,140)與機器角重疊 2px、% 文字對比差。
 - 修法：flower 輪盤移到 (770,190) r88＋提示牌 (470,42)；coffee 提示牌 (320,120)＋% 加標籤底。加像素斷言防回歸。
 - terminated 對策（沿 TERMINATED-ANALYSIS）：edit ≤4KB 一小段一 commit；quick 測試單遊戲；不整檔讀 mini.js（2669 行）只 grep+offset。
-- 新機制關鍵數值（供測試）：cook flame ping-pong 0..1、zone stage0 全寬/stage1 ×0.65；coffee fill 單調 0→1.03 溢杯、zone z1≤0.88、speed=r.speed*0.42；flower spin rad/s 1.6/2.4/3.2、sector=floor((-spin mod 2π)/(π/4))%8、目標=flowers[stage]；sport/dance 見各自實作。
+- 新機制關鍵數值（供測試）：cook flame ping-pong 0..1、zone stage0 全寬/stage1 ×0.65；coffee fill 單調 0→1.03 溢杯、zone z1≤0.78（46-8 修正）、speed=r.speed*0.42；flower spin rad/s 1.6/2.4/3.2、sector=floor((-spin mod 2π)/(π/4))%8、目標=flowers[stage]；sport x120→890、pxps=ev.speed*130、跳 0.45s 頂 40px、過欄 jy≤-20、SPORT_BATON 560..670（漏接判 x>z1）；dance lane x450/拍線 y470/落 140px/8 拍/±34 命中 ±16 PERFECT/miss3 敗。

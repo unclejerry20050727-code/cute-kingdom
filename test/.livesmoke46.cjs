@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('https://unclejerry20050727-code.github.io/cute-kingdom/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await p.waitForFunction(() => typeof beginGame === 'function', null, { timeout: 20000 });
-  const r = await p.evaluate(() => {
+  const r = await p.evaluate(async () => {
     Game.playerCfg = defaultConfig('female');
     beginGame({ cfg: Game.playerCfg, furniture: [], stage: 'done' }, true);
     setSub('free');
