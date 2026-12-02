@@ -1071,3 +1071,46 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - 修法：flower 輪盤移到 (770,190) r88＋提示牌 (470,42)；coffee 提示牌 (320,120)＋% 加標籤底。加像素斷言防回歸。
 - terminated 對策（沿 TERMINATED-ANALYSIS）：edit ≤4KB 一小段一 commit；quick 測試單遊戲；不整檔讀 mini.js（2669 行）只 grep+offset。
 - 新機制關鍵數值（供測試）：cook flame ping-pong 0..1、zone stage0 全寬/stage1 ×0.65；coffee fill 單調 0→1.03 溢杯、zone z1≤0.78（46-8 修正）、speed=r.speed*0.42；flower spin rad/s 1.6/2.4/3.2、sector=floor((-spin mod 2π)/(π/4))%8、目標=flowers[stage]；sport x120→890、pxps=ev.speed*130、跳 0.45s 頂 40px、過欄 jy≤-20、SPORT_BATON 560..670（漏接判 x>z1）；dance lane x450/拍線 y470/落 140px/8 拍/±34 命中 ±16 PERFECT/miss3 敗。
+
+## 第四十七輪：小遊戲回饋修正＋家具課小遊戲＋封面手遊標（Jerry 要求 12-01）
+
+需求（6 點）：
+1. 咖啡課：按一下才開始倒（選飲品後不要直接倒）
+2. 體育課：按一下才開始跑
+3. 舞蹈課：節奏點更多變化（三首別都一樣）
+4. 插花課：難度太低
+5. 家具課有小遊戲嗎？→ 沒有（只解鎖黑板家具）→ 加一個
+6. 滑鼠游標改成封面圖的可愛手，點擊時有 3 個黃色點點
+
+### 設計
+- **47-1 coffee ready 態**：coffeePick→state 'ready'（杯子空、未倒）；第一下按「🫗 開始倒！」→'cook'（填充中）；第二下＝停流（原邏輯）。setCoffeeUI 加 ready 分支。
+- **47-2 sport ready 態**：sportPick→state 'ready'（主角站起點 x=120 不動）；第一下按「🏃 起跑！」→startSportRun()；後續跳/接棒邏輯不變。setSportUI 加 ready 分支。
+- **47-3 dance 節奏 pattern**：DANCE_SONGS 加 `offs:[8 個累積秒數]`；dancerNewRun 用 offs[i] 取代 i*beat：
+  - waltz（3/4 拍＋pickup）：[0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.0, 5.5]（前 2 拍間距 0.9 不變→livesmoke/variety46 兼容）
+  - salsa（長短拍對）：[0, 0.7, 1.4, 2.1, 2.45, 3.5, 4.2, 4.55]
+  - break（快拍＋freeze 停頓）：[0, 0.55, 1.1, 1.65, 2.2, 3.3, 3.85, 4.4]（2.2→3.3 空一拍＝街舞 freeze）
+- **47-4 flower 難度**：spinSpeed 1.6/2.4/3.2→2.4/3.4/4.4＋擺動：spin += (spinSpeed + sin(t*2.0)*spinSpeed*0.35)*dt（輪盤快慢節奏，決定性可測）
+- **47-5 woodwork 木工驗收**（家具課小遊戲，點房間『黑板』進入）：
+  - 機制：**平衡不倒翁**——新做的椅子會搖（反向倒立擺 α=2.8·sinθ 不穩定＋隨機「腳鬆了」撞擊），點按＝拍椅子回正（ω += -2.5θ，|ω|≤4.5）；撐到 6 秒驗收完成＝成功；|θ|≥0.55rad（≈31°）＝翻倒失敗
+  - 3 把椅子（難易度＝撞擊強度/頻率）：小木椅 15 元（弱）、木長凳 30 元（中）、搖搖椅 50 元（強且頻）
+  - 結構完全比照現有 5 遊戲：startWoodwork/woodworkPick/woodworkAction/updateWoodwork/renderWoodwork/setWoodworkUI/exitWoodwork；Game.woodwork={n} 計數＋fullSave 加欄位；index.html 加 #screen-woodwork；game.js 加 case 'woodwork'＋render 分支＋點 board 入口＋按鈕接線
+  - 場景：木工教室——大黑板（『家具課』）＋工作台＋木刨花；椅子隨 θ 旋轉；wobble 量表弧＋『驗收中』進度條
+- **47-6 封面手游標**：`cursor:none`（fine pointer 裝置）＋ #cursor overlay div（pointer-events:none，fixed 跟隨 mousemove）：白色手 SVG（深棕描邊，比照封面）＋按下時指尖外顯 3 個黃色圓點（#FFD449 深黃描邊）＋手微縮 0.9 回饋；matchMedia('(pointer:fine)') 才啟用；粗指针（觸控）不顯示
+- **47-7 測試**：variety46 更新（coffee/sport ready 態＋dance 新 offs＋flower 擺動）；新 .woodwork47（行為+像素）；回歸全跑
+- **47-8 發布**：字型 v37（新字：驗收開始倒起跑接棒腳鬆了翻倒工作台刨花…）＋shots＋push＋.livesmoke47
+
+### 子步驟
+- [x] 47-0 計劃（本節）
+- [ ] 47-1 coffee ready 態
+- [ ] 47-2 sport ready 態
+- [ ] 47-3 dance offs pattern
+- [ ] 47-4 flower 難度＋擺動
+- [ ] 47-5 woodwork 木工驗收（大項：47-5a 核心/47-5b 場景視覺/47-5c 接線+存檔）
+- [ ] 47-6 封面手游標
+- [ ] 47-7 測試更新
+- [ ] 47-8 字型 v37＋發布
+
+### 47 checkpoint（防 terminated）
+- 入口/接線全摸清：mini 遊戲入口＝點房間家具（game.js ~1549：stove/coffee/flowerStand/track/danceFloor/questBoard/awardWall）；DOM 按鈕各自 #xxx-act（index.html ~310-360、game.js ~110-130 接線）；update 分派 game.js ~533-550、render ~1155+；fullSave game.js:2043。
+- Game.furniture 是房間家具陣列→計數器用 Game.woodwork（不可用 furniture 名）。
+- 新字元（47-8 字型子集用）：開始倒起跑驗收倒翻工作台刨長凳搖椅接棒鬆…（實作後以實際字串為準）。
