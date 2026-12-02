@@ -17,7 +17,16 @@ const { chromium } = require('playwright');
     out.srcBatons = typeof SPORT_BATON !== 'undefined' && SPORT_BATON.z0 === 560 && SPORT_BATON.z1 === 670;
     out.srcDance = typeof dancerNewRun === 'function' && typeof DANCE_BEATS !== 'undefined' && DANCE_BEATS === 8;
     out.srcCook2stage = /0\.65/.test(cookNewZone.toString());
+    /* 字型 v36：強制用 RHR 700 渲染隱藏文字觸發抓取，再查 resource */
+    const fd = document.createElement('div');
+    fd.style.cssText = 'position:absolute;left:-9999px;font:700 16px RHR, sans-serif;';
+    fd.textContent = '測試';
+    document.body.appendChild(fd);
+    void fd.offsetHeight; /* 強制 layout→啟動字型抓取 */
+    await document.fonts.ready;
+    await new Promise(r => setTimeout(r, 400));
     out.fontV36 = performance.getEntriesByType('resource').some(e => e.name.includes('rhr-700.woff2?v=36'));
+    fd.remove();
     /* cook 火候 */
     startCooking(); cookPick('rice');
     out.cook = { st: Cook.state, btn: $('#cook-act').textContent };
