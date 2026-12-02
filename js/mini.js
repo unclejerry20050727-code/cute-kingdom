@@ -2127,17 +2127,21 @@ const SPRINT_EVENTS = [
   { id: 'relay', name: '4×100接力', emoji: '🏅', coins: 50, zone: 0.15, speed: 2.6, stages: ['🚦 反應起跑', '🤚 傳棒交接', '🏁 衝線！'] },
 ];
 let Runner = null;
-function runnerNewStage(st) {
-  Runner.t = 0; Runner.stage = st;
-  Runner.mark = st === 0 ? 0 : 1; Runner.dir = 1;
-  Runner.speed = Runner.ev.speed * Math.pow(1.2, st);
-  const zc = 0.15 + Math.random() * (0.7 - Runner.ev.zone);
-  Runner.zone = { z0: Math.max(0.06, zc - Runner.ev.zone / 2), z1: Math.min(0.94, zc + Runner.ev.zone / 2) };
+/* 46-4：實時跨欄——自動跑＋跳＋接力棒（欄位/交接區隨賽事） */
+function sportHurdles(ev) { return ev.id === 'hurdle' ? [300, 470, 640, 810] : [330, 510, 690]; }
+const SPORT_BATON = { z0: 560, z1: 670 }; /* 接力交接區（110px ≈ 0.33s @338px/s） */
+function sportJumpY(jt) { if (jt == null) return 0; const u = jt / 0.45; return -40 * 4 * u * (1 - u); }
+function startSportRun() {
+  Runner.state = 'run'; Runner.t = 0;
+  Runner.x = 120; Runner.jt = null; Runner.cleared = [];
+  Runner.relayDone = false; Runner.inZone = false;
+  Runner.hurdles = sportHurdles(Runner.ev);
+  setSportUI();
 }
 function startSport() {
   if (Game.sub !== 'free') return;
   if (!hasCourse('sport')) { showToast('⚽ 先上『體育課』才能比賽喔～'); sfx('buzz'); return; }
-  Runner = { state: 'menu', t: 0, ev: null, stage: 0, mark: 0, dir: 1, speed: 0, zone: null };
+  Runner = { state: 'menu', t: 0, ev: null, x: 120, jt: null, cleared: [], relayDone: false, inZone: false, hurdles: null };
   setSub('sport'); setSportUI();
   $('#screen-sport').classList.remove('hidden');
   sfx('whistle');
@@ -2154,11 +2158,14 @@ function setSportUI(overrideMsg) {
     msg.textContent = '今天想練什麼？（選賽事）';
     recs.classList.remove('hidden');
     act.disabled = true; act.textContent = '🏃 選賽事'; act.classList.remove('hot');
-  } else if (Runner.state === 'make') {
+  } else if (Runner.state === 'run') {
     recs.classList.add('hidden');
     act.disabled = false; act.classList.add('hot');
-    act.textContent = Runner.ev.stages[Runner.stage];
-    msg.textContent = Runner.stage === 0 ? `開始 ${Runner.ev.emoji} ${Runner.ev.name}！三下：起跑/過關/衝線～` : '把標記停在金黃區！';
+    const needHand = Runner.ev.id === 'relay' && !Runner.relayDone;
+    act.textContent = (needHand && Runner.inZone) ? '🤚 交接！' : '🦘 跳！';
+    msg.textContent = (needHand && Runner.inZone)
+      ? '🤚 交接區！點按接棒再全速衝線！'
+      : `🏃 ${Runner.ev.name} 自動跑！點按跨過欄架`;
   } else {
     recs.classList.add('hidden');
     act.disabled = true; act.classList.remove('hot'); act.textContent = '🏅 完成';
@@ -2170,30 +2177,22 @@ function sportPick(id) {
   if (!Runner || Runner.state !== 'menu') return;
   Runner.ev = SPRINT_EVENTS.find(e => e.id === id);
   if (!Runner.ev) return;
-  Runner.state = 'make';
-  sfx('whistle'); runnerNewStage(0); setSportUI();
+  sfx('whistle'); startSportRun();
 }
 function sportAction() {
-  if (!Runner || Runner.state !== 'make') return;
-  if (Runner.mark >= Runner.zone.z0 && Runner.mark <= Runner.zone.z1) {
-    if (Runner.stage < 2) {
-      sfx('whistle'); showToast(['漂亮！繼續衝～', '漂亮！最後一棒加油～'][Runner.stage]);
-      runnerNewStage(Runner.stage + 1);
-    } else {
-      sfx('ding'); Game.money += Runner.ev.coins;
-      if (!Game.sport) Game.sport = { n: 0 };
-      Game.sport.n += 1;
-      Runner.state = 'result'; Runner.t = 0;
-      saveGame(fullSave(Game.stage));
-    }
-  } else {
-    sfx('buzz');
-    showToast('💦 喘氣了…再來一次～');
-    Runner.state = 'menu';
-    setSportUI('💦 喘氣了…再來一次～');
+  if (!Runner || Runner.state !== 'run') return;
+  if (Runner.ev.id === 'relay' && !Runner.relayDone && Runner.inZone) { /* 接力：交接區內點按＝接棒 */
+    Runner.relayDone = true;
+    sfx('ding'); showToast('🤝 交接成功！全速衝線～');
+    setSportUI();
     return;
   }
-  setSportUI();
+  if (Runner.jt == null) { Runner.jt = 0; sfx('whoosh'); } /* 點按＝起跳（僅地面） */
+}
+function sportFail(msgText) {
+  sfx('buzz');
+  Runner.state = 'menu';
+  setSportUI(msgText);
 }
 function updateSport(dt) {
   if (!Runner) return;
@@ -2202,11 +2201,34 @@ function updateSport(dt) {
     if (Runner.t > 1.6) { Runner.state = 'menu'; setSportUI(); } /* 1.6s 自動回 menu */
     return;
   }
-  if (Runner.state !== 'make') return;
+  if (Runner.state !== 'run') return;
   Runner.t += dt;
-  Runner.mark += Runner.dir * Runner.speed * dt;
-  if (Runner.mark >= 1) { Runner.mark = 1; Runner.dir = -1; }
-  if (Runner.mark <= 0) { Runner.mark = 0; Runner.dir = 1; }
+  const pxps = Runner.ev.speed * 130; /* dash 182 / hurdle 260 / relay 338 px/s */
+  const prevX = Runner.x;
+  Runner.x += pxps * dt;
+  if (Runner.jt != null) { Runner.jt += dt; if (Runner.jt >= 0.45) Runner.jt = null; }
+  const jy = sportJumpY(Runner.jt);
+  for (let i = 0; i < Runner.hurdles.length; i++) { /* 欄架判定：過欄瞬間高度足夠＝跨過 */
+    const hx = Runner.hurdles[i];
+    if (!Runner.cleared.includes(i) && prevX < hx && Runner.x >= hx) {
+      if (jy <= -20) { Runner.cleared.push(i); sfx('pop'); }
+      else { sportFail('🤸 絆到欄架了…再來一次～'); return; }
+    }
+  }
+  if (Runner.ev.id === 'relay' && !Runner.relayDone) { /* 接力交接區：須在區內點按 */
+    const wasIn = Runner.inZone;
+    Runner.inZone = Runner.x >= SPORT_BATON.z0 && Runner.x <= SPORT_BATON.z1;
+    if (Runner.inZone && !wasIn) setSportUI(); /* 按鈕→交接！ */
+    if (Runner.x > SPORT_BATON.z1) { sportFail('💨 漏接了…再來一次～'); return; } /* 過了區還沒接＝漏接 */
+  }
+  if (Runner.x >= 890) { /* 終點 */
+    sfx('whistle'); Game.money += Runner.ev.coins;
+    if (!Game.sport) Game.sport = { n: 0 };
+    Game.sport.n += 1;
+    Runner.state = 'result'; Runner.t = 0;
+    saveGame(fullSave(Game.stage));
+    setSportUI();
+  }
 }
 
 /* ══════════ 第三十九輪 39-2：renderSport——體育場場景 ══════════ */
@@ -2237,9 +2259,10 @@ function renderSport(ctx, t) {
   ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(0, 452); ctx.lineTo(980, 452); ctx.moveTo(0, 544); ctx.lineTo(980, 544); ctx.stroke();
-  /* 3 跨欄（中車道） */
-  for (let i = 0; i < 3; i++) {
-    const hx = 330 + i * 180, hy = 512;
+  /* 欄架（中車道，46-4：位置隨賽事） */
+  const hurdles = (Runner && Runner.hurdles) ? Runner.hurdles : [330, 510, 690];
+  for (let i = 0; i < hurdles.length; i++) {
+    const hx = hurdles[i], hy = 512;
     ctx.strokeStyle = '#F5F0E8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(hx - 14, hy); ctx.lineTo(hx, hy - 30); ctx.lineTo(hx + 14, hy); ctx.stroke();
     ctx.lineWidth = 4;
@@ -2253,9 +2276,22 @@ function renderSport(ctx, t) {
     ctx.fillRect(906 + c * 10, 456 + r * 21, 10, 21);
   }
 
-  /* 主角（左，運動服：紅髮帶+號碼布） */
-  const px = 190, py = 500 + Math.sin(t * 1.8) * 1.5, s = 1.15;
-  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  /* 46-4：接力交接區（綠色區+標籤） */
+  if (Runner && Runner.ev && Runner.ev.id === 'relay' && (Runner.state === 'run' || Runner.state === 'result')) {
+    ctx.fillStyle = Runner.relayDone ? 'rgba(143,190,122,0.55)' : 'rgba(120,200,110,0.5)';
+    ctx.fillRect(SPORT_BATON.z0, 454, SPORT_BATON.z1 - SPORT_BATON.z0, 88);
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    ctx.strokeRect(SPORT_BATON.z0, 454, SPORT_BATON.z1 - SPORT_BATON.z0, 88); ctx.setLineDash([]);
+    ctx.fillStyle = '#3E5E4E'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(Runner.relayDone ? '🤝 已接棒' : '🤚 交接區', (SPORT_BATON.z0 + SPORT_BATON.z1) / 2, 446);
+  }
+
+  /* 主角（46-4：run/result 實時位置，影子留地面，跳躍偏移） */
+  const running = Runner && (Runner.state === 'run' || Runner.state === 'result');
+  const px = running ? Math.min(Runner.x, 890) : 190;
+  const jy = (Runner && Runner.state === 'run') ? sportJumpY(Runner.jt) : 0;
+  const py = 500 + Math.sin(t * 1.8) * 1.5 + jy, s = 1.15;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, 504, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
   if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: s });
   ctx.save();
   const hx = px + 2, hy = py - 87 * s + 2;
@@ -2284,20 +2320,19 @@ function renderSport(ctx, t) {
     }
   }
 
-  /* timing bar（make 狀態） */
-  if (Runner && Runner.state === 'make') {
+  /* 46-4：比賽進度棒（取代舊 timing 棒） */
+  if (Runner && Runner.state === 'run') {
     const bx = 300, by = 148, bw = 380;
     ctx.fillStyle = '#5A3E2B'; roundRectPath(ctx, bx, by, bw, 26, 13); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    const frac = Math.min(1, Math.max(0, (Runner.x - 120) / 770));
     ctx.save(); roundRectPath(ctx, bx, by, bw, 26, 13); ctx.clip();
-    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + Runner.zone.z0 * bw, by + 3, (Runner.zone.z1 - Runner.zone.z0) * bw, 20);
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(bx + 3, by + 3, (bw - 6) * frac, 20);
     ctx.restore();
-    const mx = bx + Runner.mark * bw;
-    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(mx, by - 8); ctx.lineTo(mx, by + 34); ctx.stroke();
-    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.moveTo(mx - 7, by - 10); ctx.quadraticCurveTo(mx, by - 26, mx + 7, by - 10); ctx.fill();
+    ctx.fillStyle = '#F0703A'; ctx.beginPath(); ctx.arc(bx + 3 + (bw - 6) * frac, by + 13, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#5A3E2B'; ctx.font = '800 15px RHR, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(`${Runner.ev.stages[Runner.stage]} ${Runner.stage + 1} / 3`, bx + bw + 14, by + 13);
+    ctx.fillText(`${Runner.ev.emoji} ${Runner.ev.name}`, bx + bw + 14, by + 13);
   }
 
   /* 菜單黑板（menu 狀態） */
