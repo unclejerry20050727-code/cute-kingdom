@@ -2291,3 +2291,23 @@ function updatePreview() {
 
 /* ══════════ 啟動 ══════════ */
 window.addEventListener('DOMContentLoaded', init);
+
+/* ══════════ 第四十七輪 47-6：封面手游標——白手 SVG＋點擊 3 個黃點（滑鼠裝置才啟用）══════════ */
+(function () {
+  if (!matchMedia('(pointer: fine)').matches) return; /* 觸控裝置保留系統預設 */
+  const c = document.createElement('div');
+  c.id = 'ck-cursor';
+  c.innerHTML = '<svg viewBox="0 0 48 52" width="44" height="48"><g fill="#FFFFFF" stroke="#5A3E2B" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="23" width="27" height="25" rx="10"></rect><rect x="12" y="3" width="11" height="26" rx="5.5"></rect><path d="M23 25 q3 -6 6 0" fill="none"></path><path d="M29 25 q3 -6 6 0" fill="none"></path><ellipse cx="8.5" cy="35" rx="4" ry="6"></ellipse></g></svg>'
+    + '<span class="cdot" style="left:26px;top:4px"></span><span class="cdot" style="left:33px;top:12px"></span><span class="cdot" style="left:34px;top:24px"></span>';
+  document.body.appendChild(c);
+  document.documentElement.classList.add('ck-cursor');
+  const offX = 17.5 * 44 / 48, offY = 3 * 48 / 52; /* 指尖熱點（viewBox 17.5,3 縮放到 44x48） */
+  window.addEventListener('mousemove', (e) => {
+    c.style.display = 'block';
+    c.style.transform = `translate(${Math.round(e.clientX - offX)}px, ${Math.round(e.clientY - offY)}px)`;
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { c.style.display = 'none'; c.classList.remove('down'); });
+  window.addEventListener('pointerdown', () => c.classList.add('down'));
+  window.addEventListener('pointerup', () => c.classList.remove('down'));
+  window.addEventListener('pointercancel', () => c.classList.remove('down'));
+})();

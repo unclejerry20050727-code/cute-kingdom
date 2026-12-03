@@ -1048,3 +1048,11 @@ body {
   content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
   border: 7px solid transparent; border-top-color: #C89B6A;
 }
+
+/* ══════════ 第四十七輪 47-6：封面手游標（fine pointer 專用；JS 才啟用）══════════ */
+html.ck-cursor, html.ck-cursor * { cursor: none !important; }
+#ck-cursor { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; display: none; will-change: transform; }
+#ck-cursor svg { display: block; transition: transform 0.07s ease-out; }
+#ck-cursor .cdot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #FFD449; border: 1.5px solid #E0A020; opacity: 0; transition: opacity 0.08s; }
+#ck-cursor.down .cdot { opacity: 1; }
+#ck-cursor.down svg { transform: scale(0.92); transform-origin: 16px 3px; }
