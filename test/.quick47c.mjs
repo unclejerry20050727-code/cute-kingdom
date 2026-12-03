@@ -1,4 +1,4 @@
-/* 47 快速驗證：封面手游標（DOM/位置/按下黃點/隱藏）＋截圖目視（丟棄式） */
+/* 47 快速驗證：封面手游標（DOM/位置/按下驚嘆棒/隱藏）＋截圖目視（丟棄式） */
 import { chromium } from 'playwright';
 import http from 'http';
 import { readFile } from 'fs/promises';
@@ -46,22 +46,31 @@ const mv = await page.evaluate(() => {
   return { display: getComputedStyle(c).display, t: c.style.transform };
 });
 ok(mv.display === 'block', `移動後顯示（=${mv.display}）`);
-ok(mv.t.includes('384') && mv.t.includes('297'), `指尖對準滑鼠（transform=${mv.t}）`);
+ok(mv.t.includes('384') && mv.t.includes('279'), `指尖對準滑鼠（transform=${mv.t}）`);
 
 /* 截圖：正常態 */
 await page.screenshot({ path: '/tmp/cur-normal.png', clip: { x: 300, y: 200, width: 300, height: 220 } });
 
-/* 按下→黃點 */
+/* 按下→3 根驚嘆棒（食指前方） */
 await page.mouse.down();
 await new Promise(r => setTimeout(r, 350));
 const down = await page.evaluate(() => {
   const c = document.getElementById('ck-cursor');
   const d = c.querySelector('.cdot');
-  return { cls: c.classList.contains('down'), dot: getComputedStyle(d).opacity, n: c.querySelectorAll('.cdot').length };
+  const rects = [...c.querySelectorAll('.cdot')];
+  return {
+    cls: c.classList.contains('down'),
+    dot: getComputedStyle(d).opacity,
+    n: rects.length,
+    isRect: rects.every(r => r.tagName.toLowerCase() === 'rect'),
+    front: rects.every(r => r.y.baseVal.value < 3), /* 棒在指尖線 y=3 之前方（y 更小） */
+  };
 });
 ok(down.cls, 'pointerdown→.down');
-ok(+down.dot > 0.9, `3 黃點顯示（opacity=${down.dot} n=${down.n}）`);
-ok(down.n === 3, '剛好 3 個黃點');
+ok(+down.dot > 0.9, `3 根驚嘆棒顯示（opacity=${down.dot} n=${down.n}）`);
+ok(down.n === 3, '剛好 3 根驚嘆棒');
+ok(down.isRect, '棒是 rect（驚嘆號上半部形狀）');
+ok(down.front, '棒在食指前方（指尖線之前）');
 await page.screenshot({ path: '/tmp/cur-down.png', clip: { x: 300, y: 200, width: 300, height: 220 } });
 await page.mouse.up();
 await new Promise(r => setTimeout(r, 150));

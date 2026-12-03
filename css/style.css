@@ -1065,6 +1065,6 @@ body {
 html.ck-cursor, html.ck-cursor * { cursor: none !important; }
 #ck-cursor { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; display: none; will-change: transform; }
 #ck-cursor svg { display: block; transition: transform 0.07s ease-out; }
-#ck-cursor .cdot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #FFD449; border: 1.5px solid #E0A020; opacity: 0; transition: opacity 0.08s; }
+#ck-cursor .cdot { opacity: 0; transition: opacity 0.08s; } /* 48-1b：點擊特效 3 根驚嘆棒（SVG rect，食指前方） */
 #ck-cursor.down .cdot { opacity: 1; }
-#ck-cursor.down svg { transform: scale(0.92); transform-origin: 15.75px 2.7px; } /* 48-1：指尖熱點 */
+#ck-cursor.down svg { transform: scale(0.92); transform-origin: 15.75px 20.7px; } /* 48-1b：指尖熱點（viewBox y 起點 -20） */
