@@ -29,7 +29,7 @@ await $(() => {
   Game.playerCfg = defaultConfig('female');
   beginGame({ cfg: Game.playerCfg, furniture: [], stage: 'done' }, true);
   setSub('free');
-  Game.school.selected = ['cooking', 'coffee', 'flower', 'sport', 'dance'];
+  Game.school.selected = ['cooking', 'coffee', 'flower', 'sport', 'dance', 'furniture'];
 });
 await page.waitForTimeout(400);
 
@@ -63,8 +63,9 @@ const GAMES = [
   { name: 'cook（46-1 火焰計）', start: 'startCooking()', pick: `cookPick('rice')`, exit: 'exitCooking()', bg: [251, 234, 211], pts: [[843, 210], [843, 250], [843, 290], [843, 330], [843, 370]], min: 4 },
   { name: 'coffee（46-2 提示牌）', start: 'startCoffee()', pick: `coffeePick('americano')`, exit: 'exitCoffee()', bg: [243, 233, 215], pts: [[335, 140], [390, 140], [470, 140], [550, 140], [610, 140]], min: 4 },
   { name: 'flower（46-3 提示牌+輪盤）', start: 'startBouquet()', pick: `bouquetPick('rose')`, exit: 'exitBouquet()', bg: [249, 236, 236], pts: [[490, 60], [560, 60], [660, 60], [760, 60], [830, 60], [770, 150], [770, 230], [730, 190], [810, 190]], min: 6 },
-  { name: 'sport（46-4 進度棒）', start: 'startSport()', pick: `sportPick('dash')`, exit: 'exitSport()', bg: [207, 232, 245], pts: [[310, 161], [355, 161], [400, 161], [445, 161], [490, 161], [535, 161], [580, 161], [625, 161], [670, 161]], min: 8 },
+  { name: 'sport（46-4 進度棒）', start: 'startSport()', pick: `sportPick('dash'); sportAction()`, exit: 'exitSport()', bg: [207, 232, 245], pts: [[310, 161], [355, 161], [400, 161], [445, 161], [490, 161], [535, 161], [580, 161], [625, 161], [670, 161]], min: 8 },
   { name: 'dance（46-5 拍線+生命）', start: 'startDance()', pick: `dancePick('waltz')`, exit: 'exitDance()', bg: [227, 207, 242], pts: [[450, 470], [432, 470], [468, 470], [382, 428], [382, 454], [382, 480]], min: 4 },
+  { name: 'woodwork（47-5 木工驗收）', start: 'startWoodwork()', pick: `woodworkPick('chair')`, exit: 'exitWoodwork()', bg: [245, 232, 211], pts: [[300, 300], [800, 365], [490, 278], [770, 232], [50, 500]], min: 3 },
 ];
 for (const g of GAMES) {
   await page.evaluate((g) => { setSub('free'); eval(g.start); }, g);

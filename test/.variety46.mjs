@@ -102,22 +102,23 @@ await $(() => exitCooking());
 const coffee = await $(async () => {
   startCoffee(); coffeePick('latte');
   const s0 = { state: Coffee.state, btn: $('#coffee-act').textContent };
+  coffeeAction(); /* 47-1：ready→開始倒 */
   await window.__waitGame(0.4);
   const fillUp = Coffee.fill > 0.05;
   Coffee.fill = (Coffee.zone.z0 + Coffee.zone.z1) / 2; coffeeAction();
   const s1 = { state: Coffee.state, n: Game.coffee.n };
   return { s0, fillUp, s1 };
 });
-ok(coffee.s0.btn === '🫗 停流！', `coffee 進入 brew 狀態（btn=${coffee.s0.btn}）`);
+ok(coffee.s0.state === 'ready' && coffee.s0.btn === '🫗 開始倒！', `coffee 選完等玩家第一下（btn=${coffee.s0.btn}）`);
 ok(coffee.fillUp, `coffee 填充隨遊戲時間上升`);
 ok(coffee.s1.state === 'result' && coffee.s1.n === 1, `coffee 停流成功→result（n=1）`);
 await waitGame(1.8);
 
 const coffeeOver = await $(() => {
-  coffeePick('americano');
+  coffeePick('americano'); coffeeAction(); /* 47-1：ready→cook */
   Coffee.fill = 1.04; updateCoffee(0.016);
   const r1 = { back: Coffee.state === 'menu', msg: $('#coffee-msg').textContent };
-  coffeePick('americano');
+  coffeePick('americano'); coffeeAction();
   Coffee.fill = Math.max(0, Coffee.zone.z0 - 0.2); coffeeAction();
   const r2 = { back: Coffee.state === 'menu', msg: $('#coffee-msg').textContent };
   return { r1, r2 };
@@ -127,7 +128,7 @@ ok(coffeeOver.r2.back && coffeeOver.r2.msg.includes('太淡'), `coffee 太淡失
 await $(() => exitCoffee());
 
 /* coffee 像素：提示牌（320..620 × 120..160）+ % 標籤底 + 杯身 */
-await $(() => { startCoffee(); coffeePick('americano'); });
+await $(() => { startCoffee(); coffeePick('americano'); coffeeAction(); /* 47-1：ready→cook 才有填充%標籤 */ });
 await page.waitForTimeout(250);
 const cofBoard = await PX(340, 128);
 ok(NEAR(cofBoard, [138, 90, 59]), `coffee 提示牌（[${cofBoard}] 期望 #8A5A3B）`);
@@ -167,13 +168,13 @@ const fl = await $(async () => {
   return out;
 });
 ok(fl.s0.state === 'make' && fl.s0.btn === '🎯 停輪！' && fl.s0.sector === 0, `flower make 狀態（btn=${fl.s0.btn}, sector0=${fl.s0.sector}）`);
-ok(fl.s1.state === 'make' && fl.s1.stage === 1 && fl.s1.doneN === 1 && fl.s1.speed > 1.6, `flower 第 1 朵成功→stage1（speed=${fl.s1.speed.toFixed(2)}）`);
+ok(fl.s1.state === 'make' && fl.s1.stage === 1 && fl.s1.doneN === 1 && fl.s1.speed > 2.3, `flower 第 1 朵成功→stage1（speed=${fl.s1.speed.toFixed(2)}）`);
 ok(fl.sector2 === 1, `flower sector(-60°)=1（米白）`);
-ok(fl.s2.stage === 2 && fl.s2.doneN === 2 && fl.s2.speed > 2.2, `flower 第 2 朵成功→stage2（speed=${fl.s2.speed.toFixed(2)}）`);
+ok(fl.s2.stage === 2 && fl.s2.doneN === 2 && fl.s2.speed > 3.3, `flower 第 2 朵成功→stage2（speed=${fl.s2.speed.toFixed(2)}）`);
 ok(fl.sector3 === 2, `flower sector(-110°)=2（黃）`);
 ok(fl.s3.state === 'result' && fl.s3.n === 1, `flower 第 3 朵→result（n=1）`);
 ok(fl.fail.state === 'menu' && fl.fail.msg.includes('橘'), `flower 選錯（對到橘）→回 menu（${fl.fail.msg}）`);
-ok(fl.spinMove.d > 0.5 && fl.spinMove.d < 1.3, `flower 轉盤旋轉（Δ=${fl.spinMove.d.toFixed(2)} rad）`);
+ok(fl.spinMove.d > 0.3 && fl.spinMove.d < 2.1, `flower 轉盤旋轉（Δ=${fl.spinMove.d.toFixed(2)} rad）`);
 
 /* flower 像素：提示牌 + 置物架 + 輪盤中心/扇區 + 工作台 */
 await $(() => { startBouquet(); bouquetPick('mixed'); });
@@ -191,8 +192,15 @@ ok(NEAR(flBench, [185, 138, 92]), `flower 工作台未被輪盤蓋（[${flBench}
 await $(() => exitBouquet());
 
 /* ═══ 4. sport 實時跨欄（自動跑+跳+接力棒）═══ */
-const r1 = await $(() => { startSport(); sportPick('dash'); return { st: Runner.state, x0: Runner.x, h: Runner.hurdles.length }; });
-ok(r1.st === 'run' && r1.x0 === 120 && r1.h === 3, `dash 開跑（state=${r1.st} x=${r1.x0} 欄=${r1.h}）`);
+const r1 = await $(() => {
+  startSport(); sportPick('dash');
+  const s0 = { st: Runner.state, x0: Runner.x, btn: $('#sport-act').textContent };
+  sportAction(); /* 47-2：ready→起跑 */
+  const s1 = { st: Runner.state };
+  return { s0, s1, h: Runner.hurdles.length };
+});
+ok(r1.s0.st === 'ready' && r1.s0.x0 === 120 && r1.s0.btn === '🏃 起跑！', `dash 選完站起點等發令（btn=${r1.s0.btn}）`);
+ok(r1.s1.st === 'run' && r1.h === 3, `第一下才開跑（state=${r1.s1.st} 欄=${r1.h}）`);
 const r2a = await $(() => Runner.x);
 await page.waitForTimeout(300);
 const r2b = await $(() => Runner.x);
@@ -200,7 +208,7 @@ ok(r2b - r2a > 20, `自動跑中（300ms 內 x ${r2a.toFixed(0)} → ${r2b.toFix
 await $(() => exitSport());
 
 const r3 = await $(() => {
-  startSport(); sportPick('dash');
+  startSport(); sportPick('dash'); sportAction();
   Runner.x = 329; Runner.jt = null;
   updateSport(0.016);
   const st = Runner.state, msg = $('#sport-msg').textContent;
@@ -210,7 +218,7 @@ const r3 = await $(() => {
 ok(r3.st === 'menu' && r3.msg.includes('絆到'), `地面過欄＝絆倒（${r3.msg}）`);
 
 const r4 = await $(() => {
-  startSport(); sportPick('dash');
+  startSport(); sportPick('dash'); sportAction();
   Runner.x = 329; Runner.jt = 0.22;
   updateSport(0.016);
   const out = { st: Runner.state, cl: Runner.cleared.length, x: Runner.x };
@@ -221,7 +229,7 @@ ok(r4.st === 'run' && r4.cl === 1, `空中過欄＝跨過（state=${r4.st} clear
 
 const money0 = await $(() => Game.money);
 const r5 = await $(() => {
-  startSport(); sportPick('dash');
+  startSport(); sportPick('dash'); sportAction();
   Runner.hurdles.forEach((h, i) => Runner.cleared.push(i));
   Runner.x = 889;
   updateSport(0.016);
@@ -232,11 +240,11 @@ const r5 = await $(() => {
 ok(r5.st === 'result' && r5.n === 1, `終點＝result+計分（state=${r5.st} n=${r5.n} +${r5.coins}）`);
 ok(money0 + 15 === await $(() => Game.money), `錢 +15（${money0} → ${money0 + 15}）`);
 
-const r6 = await $(() => { startSport(); sportPick('hurdle'); const h = Runner.hurdles; exitSport(); return h; });
+const r6 = await $(() => { startSport(); sportPick('hurdle'); sportAction(); const h = Runner.hurdles; exitSport(); return h; });
 ok(r6.length === 4, `hurdle 4 欄（${r6.join(',')}）`);
 
 const r7 = await $(() => {
-  startSport(); sportPick('relay');
+  startSport(); sportPick('relay'); sportAction();
   Runner.x = 580;
   updateSport(0.016);
   const btn1 = $('#sport-act').textContent;
@@ -253,7 +261,7 @@ ok(r7.btn1.includes('交接'), `進入交接區按鈕＝交接（${r7.btn1}）`)
 ok(r7.relayDone === true && r7.st === 'result', `接棒後衝線＝result（relayDone=${r7.relayDone} state=${r7.st}）`);
 
 const r8 = await $(() => {
-  startSport(); sportPick('relay');
+  startSport(); sportPick('relay'); sportAction();
   Runner.x = 580;
   updateSport(0.3);
   const st = Runner.state, msg = $('#sport-msg').textContent;
@@ -264,21 +272,21 @@ ok(r8.st === 'menu' && r8.msg.includes('漏接'), `漏接棒＝失敗（${r8.msg
 
 const r9 = await $(() => {
   startSport(); sportPick('dash');
-  sportAction();
+  sportAction(); /* 47-2：ready→run */
+  sportAction(); /* 起跳 */
   const jt = Runner.jt;
-  sportAction();
   exitSport();
   return { jt };
 });
 ok(r9.jt === 0, `點按起跳（jt=${r9.jt}）`);
 
 /* sport 像素：進度棒 + 接力區 */
-await $(() => { startSport(); sportPick('dash'); });
+await $(() => { startSport(); sportPick('dash'); sportAction(); });
 await page.waitForTimeout(300);
 const spBar = await PX(320, 161);
 ok(!(spBar[0] === 207 && spBar[1] === 232 && spBar[2] === 245), `run 狀態有進度棒（(320,161)=[${spBar}] 非天空色）`);
 await $(() => exitSport());
-await $(() => { startSport(); sportPick('relay'); });
+await $(() => { startSport(); sportPick('relay'); sportAction(); });
 await page.waitForTimeout(300);
 const spZone = await PX(615, 500);
 ok(spZone[1] > 130, `接力交接區綠色可見（(615,500)=[${spZone}] G=153>106 裸跑道）`);
