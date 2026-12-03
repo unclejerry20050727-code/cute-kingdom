@@ -2297,11 +2297,12 @@ window.addEventListener('DOMContentLoaded', init);
   if (!matchMedia('(pointer: fine)').matches) return; /* 觸控裝置保留系統預設 */
   const c = document.createElement('div');
   c.id = 'ck-cursor';
-  c.innerHTML = '<svg viewBox="0 0 48 52" width="44" height="48"><g fill="#FFFFFF" stroke="#5A3E2B" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="23" width="27" height="25" rx="10"></rect><rect x="12" y="3" width="11" height="26" rx="5.5"></rect><path d="M23 25 q3 -6 6 0" fill="none"></path><path d="M29 25 q3 -6 6 0" fill="none"></path><ellipse cx="8.5" cy="35" rx="4" ry="6"></ellipse></g></svg>'
-    + '<span class="cdot" style="left:26px;top:4px"></span><span class="cdot" style="left:33px;top:12px"></span><span class="cdot" style="left:34px;top:24px"></span>';
+  /* 48-1：比照封面傾斜 -28°（指尖為軸，熱點不變）＋可愛化（圓拳頭/大拇趾鼓包/指節弧/粉紅袖口） */
+  c.innerHTML = '<svg viewBox="0 0 58 52" width="52.2" height="46.8"><g transform="rotate(-28 17.5 3)"><g fill="#FFFFFF" stroke="#5A3E2B" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="22" width="30" height="28" rx="13"></rect><rect x="10.5" y="3" width="14" height="25" rx="7"></rect><ellipse cx="6.5" cy="35" rx="5" ry="7"></ellipse></g><path d="M23.5 22 q3.25 -6 6.5 0" fill="none" stroke="#5A3E2B" stroke-width="2.4" stroke-linecap="round"></path><path d="M30 22 q3 -5.5 6 0" fill="none" stroke="#5A3E2B" stroke-width="2.4" stroke-linecap="round"></path><rect x="7" y="44" width="28" height="6" rx="3" fill="#F5A8C0" stroke="#5A3E2B" stroke-width="2"></rect></g></svg>'
+    + '<span class="cdot" style="left:8px;top:1px"></span><span class="cdot" style="left:4px;top:9px"></span><span class="cdot" style="left:7px;top:17px"></span>';
   document.body.appendChild(c);
   document.documentElement.classList.add('ck-cursor');
-  const offX = 17.5 * 44 / 48, offY = 3 * 48 / 52; /* 指尖熱點（viewBox 17.5,3 縮放到 44x48） */
+  const offX = 17.5 * 0.9, offY = 3 * 0.9; /* 指尖熱點（viewBox 17.5,3 × SCALE 0.9） */
   window.addEventListener('mousemove', (e) => {
     c.style.display = 'block';
     c.style.transform = `translate(${Math.round(e.clientX - offX)}px, ${Math.round(e.clientY - offY)}px)`;

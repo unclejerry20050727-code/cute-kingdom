@@ -1055,4 +1055,4 @@ html.ck-cursor, html.ck-cursor * { cursor: none !important; }
 #ck-cursor svg { display: block; transition: transform 0.07s ease-out; }
 #ck-cursor .cdot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #FFD449; border: 1.5px solid #E0A020; opacity: 0; transition: opacity 0.08s; }
 #ck-cursor.down .cdot { opacity: 1; }
-#ck-cursor.down svg { transform: scale(0.92); transform-origin: 16px 3px; }
+#ck-cursor.down svg { transform: scale(0.92); transform-origin: 15.75px 2.7px; } /* 48-1：指尖熱點 */
