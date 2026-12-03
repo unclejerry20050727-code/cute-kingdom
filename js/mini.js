@@ -2189,7 +2189,7 @@ function sportPick(id) {
   if (!Runner || Runner.state !== 'menu') return;
   Runner.ev = SPRINT_EVENTS.find(e => e.id === id);
   if (!Runner.ev) return;
-  Runner.state = 'ready'; Runner.t = 0; Runner.x = 120; Runner.jt = null; Runner.cleared = []; Runner.relayDone = false; Runner.inZone = false; /* 47-2：站起點等開始 */
+  Runner.state = 'ready'; Runner.t = 0; Runner.x = 120; Runner.jt = null; Runner.cleared = []; Runner.relayDone = false; Runner.inZone = false; Runner.hurdles = sportHurdles(Runner.ev); /* 48-2：ready 態就顯示正確場地（欄架/交接區） */
   sfx('whistle'); setSportUI();
 }
 function sportAction() {
@@ -2292,7 +2292,7 @@ function renderSport(ctx, t) {
   }
 
   /* 46-4：接力交接區（綠色區+標籤） */
-  if (Runner && Runner.ev && Runner.ev.id === 'relay' && (Runner.state === 'run' || Runner.state === 'result')) {
+  if (Runner && Runner.ev && Runner.ev.id === 'relay' && (Runner.state === 'ready' || Runner.state === 'run' || Runner.state === 'result')) { /* 48-2：ready 態也顯示交接區 */
     ctx.fillStyle = Runner.relayDone ? 'rgba(143,190,122,0.55)' : 'rgba(120,200,110,0.5)';
     ctx.fillRect(SPORT_BATON.z0, 454, SPORT_BATON.z1 - SPORT_BATON.z0, 88);
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
@@ -2303,7 +2303,7 @@ function renderSport(ctx, t) {
 
   /* 主角（46-4：run/result 實時位置，影子留地面，跳躍偏移） */
   const running = Runner && (Runner.state === 'run' || Runner.state === 'result');
-  const px = running ? Math.min(Runner.x, 890) : 190;
+  const px = running ? Math.min(Runner.x, 890) : (Runner && Runner.state === 'ready' ? Runner.x : 190); /* 48-2：ready 站起點 */
   const jy = (Runner && Runner.state === 'run') ? sportJumpY(Runner.jt) : 0;
   const py = 500 + Math.sin(t * 1.8) * 1.5 + jy, s = 1.15;
   ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, 504, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
