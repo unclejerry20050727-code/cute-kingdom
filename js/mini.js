@@ -2312,10 +2312,10 @@ function renderSport(ctx, t) {
   const hx = px + 2, hy = py - 87 * s + 2;
   ctx.fillStyle = '#E85A6A'; roundRectPath(ctx, hx - 15, hy - 6, 30, 7, 3); ctx.fill(); /* 髮帶 */
   ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = '#FFF8F0'; roundRectPath(ctx, px - 11, py - 58 * s, 22, 18, 3); ctx.fill(); /* 號碼布 */
+  ctx.fillStyle = '#FFF8F0'; roundRectPath(ctx, px - 11, py - 31 * s, 22, 18, 3); ctx.fill(); /* 號碼布（48-3：胸前，不遮臉） */
   ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.fillStyle = '#E85A6A'; ctx.font = '800 12px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('7', px, py - 48 * s);
+  ctx.fillText('7', px, py - 27 * s);
   ctx.restore();
 
   /* 完成：獎牌+紙屑 */
