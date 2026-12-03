@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
     const out = {};
     /* source 指標 */
     out.srcWood = typeof WOOD_GOAL_T !== 'undefined' && WOOD_GOAL_T === 6 && WOOD_TIP === 0.55;
-    out.srcDanceOffs = typeof DANCE_SONGS !== 'undefined' && DANCE_SONGS[0].offs && DANCE_SONGS[1].offs && (DANCE_SONGS[1].offs[2] - DANCE_SONGS[1].offs[1]) === 0.35;
+    out.srcDanceOffs = typeof DANCE_SONGS !== 'undefined' && DANCE_SONGS[0].offs && DANCE_SONGS[1].offs && Math.abs((DANCE_SONGS[1].offs[3] - DANCE_SONGS[1].offs[2]) - 0.35) < 0.001;
     /* 字型 v37：強制用 RHR 700 渲染 47 輪新字觸發抓取，再查 resource */
     const fd = document.createElement('div');
     fd.style.cssText = 'position:absolute;left:-9999px;font:700 16px RHR, sans-serif;';
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
     exitSport();
     /* dance 節奏 pattern（salsa 第二間距 0.35 長短拍） */
     startDance(); dancePick('salsa');
-    out.dance = { gap1: Dancer.notes[1].hitTime - Dancer.notes[0].hitTime, gap2: Dancer.notes[2].hitTime - Dancer.notes[1].hitTime };
+    out.dance = { gap1: Dancer.notes[1].hitTime - Dancer.notes[0].hitTime, gap2: Dancer.notes[3].hitTime - Dancer.notes[2].hitTime };
     exitDance();
     /* flower 加速 */
     startBouquet(); bouquetPick('rose');
@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
     [r.cursor.div && r.cursor.cls && r.cursor.native === 'none', `游標：div=${r.cursor.div} class=${r.cursor.cls} 原生=${r.cursor.native}`],
     [r.coffee && r.coffee.st === 'ready' && r.coffee.btn === '🫗 開始倒！' && r.coffee.fill === 0, `coffee：選完等第一下（state=${r.coffee && r.coffee.st} btn=${r.coffee && r.coffee.btn} fill=${r.coffee && r.coffee.fill}）`],
     [r.sport && r.sport.st === 'ready' && r.sport.btn === '🏃 起跑！' && r.sport.x === 120, `sport：選完站起點（state=${r.sport && r.sport.st} btn=${r.sport && r.sport.btn} x=${r.sport && r.sport.x}）`],
-    [r.dance && Math.abs(r.dance.gap1 - 0.7) < 0.001 && Math.abs(r.dance.gap2 - 0.35) < 0.001, `dance：salsa 長短拍（gap1=${r.dance && r.dance.gap1} gap2=${r.dance && r.dance.gap2}）`],
+    [r.dance && Math.abs(r.dance.gap1 - 0.7) < 0.001 && Math.abs(r.dance.gap2 - 0.35) < 0.001, `dance：salsa 長短拍（gap1=${r.dance && r.dance.gap1} 短拍=${r.dance && r.dance.gap2}）`],
     [r.flower && Math.abs(r.flower.speed - 2.4) < 0.001, `flower：base 速 2.4（=${r.flower && r.flower.speed}）`],
     [r.wood && r.wood.st === 'ready' && r.wood.btn === '🔨 開始驗收！' && r.wood.chairs === 3, `woodwork：進場選椅（state=${r.wood && r.wood.st} btn=${r.wood && r.wood.btn} 椅=${r.wood && r.wood.chairs}）`],
     [errs.length === 0, `pageErr 0（${errs.length}）${errs.length ? errs[0] : ''}`],
