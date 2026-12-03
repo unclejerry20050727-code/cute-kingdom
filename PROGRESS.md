@@ -793,3 +793,36 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - 入口/接線全摸清：mini 遊戲入口＝點房間家具（game.js ~1549：stove/coffee/flowerStand/track/danceFloor/questBoard/awardWall）；DOM 按鈕各自 #xxx-act（index.html ~310-360、game.js ~110-130 接線）；update 分派 game.js ~533-550、render ~1155+；fullSave game.js:2043。
 - Game.furniture 是房間家具陣列→計數器用 Game.woodwork（不可用 furniture 名）。
 - 新字元（47-8 字型子集用）：開始倒起跑驗收倒翻工作台刨長凳搖椅接棒鬆…（實作後以實際字串為準）。
+
+## 第四十八輪：5 項細修（Jerry 要求 12-03）
+
+1. 封面手游標太垂直像比中指→要像封面那樣**傾斜**（指尖朝左上 ~28°）＋圖案可愛一點
+2. 體育課選完關卡（ready 態）場地要**正確顯示該關卡**（現在按「起跑」才變）
+3. 體育課選手**號碼布遮住臉**→移到胸前
+4. 家具課**按鈕死板**（没套到樣式）＋開始驗收/拍拍拍**按鈕位置要一致**才來得及按
+5. 舞蹈課**街舞難度再提昇**
+
+### 設計
+- **48-1 游標**：手整體以指尖(17.5,3)為軸 rotate(-28°)（指尖熱點不變）；viewBox 放大 58×52、SCALE 0.9；可愛化：拳頭更圓、拇指鼓包加大、指節弧加大、加粉紅袖口＋指尖高光；3 黃點移到指尖左上方扇形（比照封面動作線位置）
+- **48-2 sport 正確場地**：sportPick 就生成 `Runner.hurdles = sportHurdles(ev)`（ready 態畫正確欄數）；接力交接區渲染條件加 'ready'；ready 態主角站起點 x=120（非 menu 的 190）
+- **48-3 號碼布**：py-58s → py-31s（胸前，頭圓底 py-38 下方）；數字 '7' 同步 py-48s→py-27s
+- **48-4 woodwork 按鈕**：CSS 的 .fish-btn/.fish-msg 選擇器補 `#screen-woodwork`（現在全缺→按鈕無樣式+無定位→位置亂跑）；新增 #woodwork-chairs 定位＋.wood-c 樣式（木色系仿 .dance-s）
+- **48-5 break 加難**：beat 0.55→0.45；offs [0,0.45,0.9,1.35,2.25,2.7,3.6,4.05]（兩個 freeze 各 0.9s）；variety46 d2.g2 斷言 0.55→0.45
+- **48-6 回歸**＋**48-7 字型 v38＋發布＋livesmoke48**
+
+### 子步驟
+- [x] 48-0 計劃（本節）
+- [ ] 48-1 游標傾斜＋可愛
+- [ ] 48-2 sport ready 正確場地
+- [ ] 48-3 號碼布胸前
+- [ ] 48-4 woodwork 按鈕樣式
+- [ ] 48-5 break 加難
+- [ ] 48-6 回歸全跑
+- [ ] 48-7 字型 v38＋發布
+
+### 48 現狀記錄（debug 結果）
+- 游標：現在 SVG viewBox 48×52 指頭直上（tip (17.5,3)）；封面游標實測：指尖朝左上傾 ~28°、拇指左下鼓包、3 黃標記在指尖左上（art/game-cover.png 白手，crop /tmp/cover-hand4.png）
+- sport：sportPick 只設 state/ev 不設 hurdles（null→render fallback [330,510,690] 3 欄＝hurdle 關卡錯）；接力綠區只畫 run/result（mini.js ~2295）；主角 px 只 run/result 用 Runner.x、其餘 190（~2305）
+- 號碼布：headY=-58 R=25 s=1.15→頭圓 py-95..py-38；布 py-66.7..-48.7 壓臉；胸前＝py-36 以下
+- woodwork CSS 缺漏：.fish-btn/.fish-msg 選擇器列 6 課無 woodwork（css:895/901/908/909/910+）；#woodwork-chairs 無定位；.dance-s 樣式鎖在 #screen-dance（:976）
+- break 現：beat 0.55 offs [0,0.55,1.1,1.65,2.2,3.3,3.85,4.4]；variety46:312 斷言 g2=0.55
