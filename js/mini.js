@@ -2367,7 +2367,7 @@ function renderSport(ctx, t) {
 const DANCE_SONGS = [
   { id: 'waltz', name: 'waltz', emoji: '🎵', coins: 15, beat: 0.9, offs: [0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.0, 5.5], stages: ['🎵 三拍感', '👣 踩點舞步', '🎉 收尾！'] }, /* 47-3：3/4 拍兩小節＋後半 pickup 連踩 */
   { id: 'salsa', name: '莎莎舞', emoji: '💃', coins: 30, beat: 0.7, offs: [0, 0.7, 1.4, 1.75, 2.45, 3.15, 3.85, 4.2], stages: ['🎵 感受節奏', '🔥 旋轉舞步', '🎉 收尾！'] }, /* 47-3：長短拍對（mambo 節奏） */
-  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, beat: 0.55, offs: [0, 0.55, 1.1, 1.65, 2.2, 3.3, 3.85, 4.4], stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] }, /* 47-3：快拍＋ 2.2→3.3 freeze 空兩拍 */
+  { id: 'break', name: '街舞', emoji: '🕺', coins: 50, beat: 0.45, offs: [0, 0.45, 0.9, 1.35, 2.25, 2.7, 3.6, 4.05], stages: ['🎵 感受節奏', '🌀 頂功旋轉', '🎉 收尾！'] }, /* 48-5：更快拍 0.45＋兩個 freeze 空兩拍 */
 ];
 /* 46-5：節奏踩點——♪ 音符沿落點道掉到拍線，點按踩點（±34px 命中、±16px PERFECT）；8 拍/歌、錯 3 拍失敗 */
 const DANCE_BEATS = 8;

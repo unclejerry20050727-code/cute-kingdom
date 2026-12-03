@@ -309,7 +309,7 @@ const d2 = await $(() => {
   const g2 = Dancer.notes[1].hitTime - Dancer.notes[0].hitTime;
   return { g1, g2 };
 });
-ok(Math.abs(d2.g1 - 0.7) < 0.001 && Math.abs(d2.g2 - 0.55) < 0.001, `salsa 0.7 / break 0.55（${d2.g1}, ${d2.g2}）`);
+ok(Math.abs(d2.g1 - 0.7) < 0.001 && Math.abs(d2.g2 - 0.45) < 0.001, `salsa 0.7 / break 0.45（${d2.g1}, ${d2.g2}）`); /* 48-5：break 加難 0.55→0.45 */
 
 const d3 = await $(() => {
   exitDance(); startDance(); dancePick('waltz');
