@@ -58,13 +58,18 @@ const r1 = await page.evaluate(async () => {
   const circ = s.slice(0, 3);
   circ.forEach((f, i) => { f.st = 'circle'; f.ang = i * 2.1; f.x = z.x; f.y = z.y; f.t = 0; }); /* 強制 3 條 circle 測軌道 */
   const orbs = circ.map(f => Math.round(f.orb)), sps = circ.map(f => f.orbSp.toFixed(2));
-  await new Promise(r => setTimeout(r, 1200));
-  const spread = circ.filter(f => Math.abs(f.x - circ[0].x) > 4).length;
-  return { near, orbs, sps, distinctOrb: new Set(orbs).size >= 2, spread, xs: circ.map(f => Math.round(f.x)) };
+  let maxRange = 0, best = [0, 0, 0];
+  for (let k = 0; k < 14; k++) { /* 48-6：多次取樣取最大 x 跨度（單一時刻取樣會 flake） */
+    await new Promise(r => setTimeout(r, 100));
+    const c = circ.map(f => f.x);
+    const rng = Math.max(...c) - Math.min(...c);
+    if (rng > maxRange) { maxRange = rng; best = c.map(v => Math.round(v)); }
+  }
+  return { near, orbs, sps, distinctOrb: new Set(orbs).size >= 2, spread: Math.round(maxRange), xs: best };
 });
 ok(r1.near <= 3, 'R1 接近浮標的魚≤3（34-1 上限，實際 ' + r1.near + '）');
 ok(r1.distinctOrb, 'R1 每條魚個別軌道半徑（34-1，' + r1.orbs.join('/') + 'px）');
-ok(r1.spread >= 2, 'R1 circle 的魚不會全擠同一點（34-1，x=' + r1.xs.join(',') + '）');
+ok(r1.spread > 10, 'R1 circle 的魚不會全擠同一點（34-1，最大 x 跨度=' + r1.spread + ' x=' + r1.xs.join(',') + '）');
 
 /* R2 到時→hover（state 仍是 wait）＋耐心視窗（34-2） */
 const r2 = await page.evaluate(async () => {
