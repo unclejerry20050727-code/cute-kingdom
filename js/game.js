@@ -129,6 +129,11 @@ function init() {
   const danceAct = $('#dance-act');
   danceAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!danceAct.disabled) danceAction(); });
   document.querySelectorAll('#dance-songs .dance-s').forEach(b => { b.onclick = () => dancePick(b.dataset.id); });
+  /* 第四十七輪 47-5：黑板木工驗收按鈕 */
+  $('#woodwork-x').onclick = () => { sfx('back'); exitWoodwork(); };
+  const woodworkAct = $('#woodwork-act');
+  woodworkAct.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!woodworkAct.disabled) woodworkAction(); });
+  document.querySelectorAll('#woodwork-chairs .wood-c').forEach(b => { b.onclick = () => woodworkPick(b.dataset.id); });
   /* 第四十一輪 41-1：任務看板按鈕 */
   $('#quest-x').onclick = () => { sfx('back'); exitQuests(); };
   $('#award-x').onclick = () => { sfx('back'); exitAward(); }; /* 第四十三輪 43-1 */
@@ -259,6 +264,7 @@ function beginGame(save, skipIntro) {
   Game.flower = (save.flower && typeof save.flower.n === 'number') ? { n: save.flower.n } : null; /* 第三十八輪 38-1 */
   Game.sport = (save.sport && typeof save.sport.n === 'number') ? { n: save.sport.n } : null; /* 第三十九輪 39-1 */
   Game.dance = (save.dance && typeof save.dance.n === 'number') ? { n: save.dance.n } : null; /* 第四十輪 40-1 */
+  Game.woodwork = (save.woodwork && typeof save.woodwork.n === 'number') ? { n: save.woodwork.n } : null; /* 第四十七輪 47-5 */
   Game.quest = save.quest && Array.isArray(save.quest.claimed) ? { claimed: save.quest.claimed.filter(x => typeof x === 'string') } : null; /* 第四十一輪 41-1 */
   Game.shop = save.shop && Array.isArray(save.shop.bought) ? { bought: save.shop.bought.filter(x => typeof x === 'string') } : null; /* 第四十二輪 42-1 */
   Game.weather = (save.weather && WEATHERS[save.weather]) ? save.weather : 'sunny'; /* 第四十五輪 45-1：天氣（舊存檔預設 sunny） */
@@ -550,6 +556,9 @@ function updateGame(dt) {
       break;
     case 'dance':
       updateDance(dt); /* 第四十輪 40-1：舞蹈 */
+      break;
+    case 'woodwork':
+      updateWoodwork(dt); /* 第四十七輪 47-5：木工驗收 */
       break;
     case 'quest': { /* 第四十一輪 41-1：任務看板（純 UI，無世界更新） */
       break;
@@ -1185,6 +1194,11 @@ function renderGame() {
     renderDance(ctx, Game.t);
     return;
   }
+  if (Game.sub === 'woodwork') { /* 第四十七輪 47-5：木工驗收場景 */
+    ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
+    renderWoodwork(ctx, Game.t);
+    return;
+  }
 
   ctx.setTransform(Game.dpr * Game.ws, 0, 0, Game.dpr * Game.ws, Game.dpr * Game.offX, Game.dpr * Game.offY);
   drawRoom(ctx);
@@ -1552,6 +1566,7 @@ function setupInput() {
           if (hitFurn === 'flowerStand') { startBouquet(); break; } /* 第三十八輪 38-1 */
           if (hitFurn === 'track') { startSport(); break; } /* 第三十九輪 39-1 */
           if (hitFurn === 'danceFloor') { startDance(); break; } /* 第四十輪 40-1 */
+          if (hitFurn === 'board') { startWoodwork(); break; } /* 第四十七輪 47-5：家具課黑板→木工驗收 */
           if (hitFurn === 'questBoard') { startQuests(); break; } /* 第四十一輪 41-1 */
           if (hitFurn === 'awardWall') { startAward(); break; } /* 第四十三輪 43-1 */
         }
@@ -2060,6 +2075,7 @@ function fullSave(stage) {
     flower: Game.flower ? { n: Game.flower.n } : null, /* 第三十八輪 38-1：做束數 */
     sport: Game.sport ? { n: Game.sport.n } : null, /* 第三十九輪 39-1：跑次數 */
     dance: Game.dance ? { n: Game.dance.n } : null, /* 第四十輪 40-1：跳舞數 */
+    woodwork: Game.woodwork ? { n: Game.woodwork.n } : null, /* 第四十七輪 47-5：驗收數 */
     quest: Game.quest && Game.quest.claimed.length ? { claimed: Game.quest.claimed } : null, /* 第四十一輪 41-1：已領任務 */
     shop: Game.shop && Game.shop.bought.length ? { bought: Game.shop.bought } : null, /* 第四十二輪 42-1：商店買的家具 */
     weather: Game.weather, /* 第四十五輪 45-1：天氣 */

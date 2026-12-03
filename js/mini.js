@@ -2775,3 +2775,252 @@ function setAwardUI() {
   list.appendChild(sec3);
   $('#award-msg').textContent = `🏆 成就牆——總榮譽 ${awardTotal()} 項（選課+領獎+購買）`;
 }
+
+/* ══════════ 第四十七輪 47-5：woodwork 木工驗收——新家具平衡挑戰（家具課小遊戲，點黑板進入）══════════ */
+const WOODWORK_CHAIRS = [
+  { id: 'chair', name: '小木椅', emoji: '🪑', coins: 15, kickAmp: 0.9, kickInt: 1.8 },
+  { id: 'bench', name: '木長凳', emoji: '🪵', coins: 30, kickAmp: 1.3, kickInt: 1.3 },
+  { id: 'rock', name: '搖搖椅', emoji: '🎠', coins: 50, kickAmp: 1.9, kickInt: 0.9 },
+];
+const WOOD_GOAL_T = 6; /* 驗收秒數 */
+const WOOD_TIP = 0.55; /* 翻倒門檻 rad（≈31°） */
+const WOOD_G = 2.8; /* 倒立擺不穩係數（越歪越倒） */
+let Woodwork = null;
+
+function startWoodwork() {
+  if (Game.sub !== 'free') return;
+  if (!hasCourse('furniture')) { showToast('🪑 要先上『家具課』才能做木工喔～'); sfx('buzz'); return; }
+  Woodwork = { state: 'menu', t: 0, chair: null, theta: 0.12, omega: 0.3, nextKick: 1.2, pats: 0, fail: false };
+  setSub('woodwork'); setWoodworkUI();
+  $('#screen-woodwork').classList.remove('hidden');
+  sfx('pop');
+}
+function exitWoodwork() {
+  if (Woodwork) { Woodwork.state = 'menu'; Woodwork = null; }
+  $('#screen-woodwork').classList.add('hidden');
+  setSub('free'); sfx('back');
+}
+function setWoodworkUI(overrideMsg) {
+  const msg = $('#woodwork-msg'), act = $('#woodwork-act'), recs = $('#woodwork-chairs');
+  if (!Woodwork) return;
+  if (Woodwork.state === 'menu') {
+    msg.textContent = '今天想驗收哪件新家具？（選一件）';
+    recs.classList.remove('hidden');
+    act.disabled = true; act.textContent = '🪑 選一件'; act.classList.remove('hot');
+  } else if (Woodwork.state === 'ready') {
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot'); act.textContent = '🔨 開始驗收！';
+    msg.textContent = `選了 ${Woodwork.chair.emoji} ${Woodwork.chair.name}！點一下開始驗收`;
+  } else if (Woodwork.state === 'run') {
+    recs.classList.add('hidden');
+    act.disabled = false; act.classList.add('hot'); act.textContent = '🫸 拍拍拍！';
+    msg.textContent = '別讓新家具翻倒！歪太多會倒——撐過 6 秒就驗收通過！';
+  } else {
+    recs.classList.add('hidden');
+    act.disabled = true; act.classList.remove('hot'); act.textContent = Woodwork.fail ? '😵 翻倒了' : '🏆 驗收通過';
+    const n = (Game.woodwork && Game.woodwork.n) || 0;
+    msg.textContent = Woodwork.fail
+      ? `💥 ${Woodwork.chair.name} 翻倒了…再試一次～`
+      : `🎉 ${Woodwork.chair.name}驗收通過！+${Woodwork.chair.coins} 元（目前共驗收 ${n} 件）`;
+  }
+  if (overrideMsg) msg.textContent = overrideMsg;
+}
+function woodworkPick(id) {
+  if (!Woodwork || Woodwork.state !== 'menu') return;
+  Woodwork.chair = WOODWORK_CHAIRS.find(c => c.id === id);
+  if (!Woodwork.chair) return;
+  Woodwork.state = 'ready'; Woodwork.t = 0; Woodwork.theta = 0.15; Woodwork.omega = 0.3;
+  Woodwork.nextKick = 1.2; Woodwork.pats = 0; Woodwork.fail = false;
+  sfx('click'); setWoodworkUI();
+}
+function woodworkAction() {
+  if (!Woodwork) return;
+  if (Woodwork.state === 'ready') { Woodwork.state = 'run'; Woodwork.t = 0; sfx('whistle'); setWoodworkUI(); return; }
+  if (Woodwork.state !== 'run') return;
+  Woodwork.omega += -2.5 * Woodwork.theta; /* 拍一下往正的方向推 */
+  Woodwork.omega = Math.max(-4.5, Math.min(4.5, Woodwork.omega));
+  Woodwork.pats += 1;
+  sfx('click');
+}
+function updateWoodwork(dt) {
+  if (!Woodwork) return;
+  Woodwork.t += dt;
+  if (Woodwork.state === 'run') {
+    Woodwork.omega += WOOD_G * Math.sin(Woodwork.theta) * dt; /* 倒立擺：越歪越倒 */
+    if (Woodwork.t >= Woodwork.nextKick) { /* 腳鬆了：隨機晃 */
+      Woodwork.omega += (Math.random() - 0.5) * 2 * Woodwork.chair.kickAmp;
+      Woodwork.nextKick = Woodwork.t + Woodwork.chair.kickInt * (0.7 + Math.random() * 0.6);
+    }
+    Woodwork.theta += Woodwork.omega * dt;
+    if (Math.abs(Woodwork.theta) >= WOOD_TIP) { /* 翻倒 */
+      Woodwork.state = 'result'; Woodwork.t = 0; Woodwork.fail = true;
+      Woodwork.theta = Math.sign(Woodwork.theta) * (WOOD_TIP + 0.15);
+      sfx('buzz'); setWoodworkUI();
+    } else if (Woodwork.t >= WOOD_GOAL_T) { /* 驗收通過 */
+      Woodwork.state = 'result'; Woodwork.t = 0; Woodwork.fail = false;
+      const c = Woodwork.chair;
+      Game.money += c.coins;
+      Game.woodwork = Game.woodwork || { n: 0 };
+      Game.woodwork.n += 1;
+      saveGame(fullSave(Game.stage));
+      sfx('ding'); setWoodworkUI();
+    }
+  } else if (Woodwork.state === 'result' && Woodwork.t >= 1.6) {
+    Woodwork.state = 'menu'; Woodwork.t = 0; Woodwork.chair = null;
+    Woodwork.theta = 0.12; Woodwork.omega = 0.3; Woodwork.fail = false;
+    setWoodworkUI();
+  }
+}
+
+/* 47-5b：renderWoodwork——木工教室場景 */
+function drawWoodChair(ctx, id) {
+  /* 座標：底部中心為原點，向上為 -y；木色 #C89B6A */
+  const wood = '#C89B6A', woodD = '#B0835C';
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (id === 'bench') { /* 木長凳：寬板凳 */
+    ctx.fillStyle = woodD;
+    ctx.fillRect(-48, -52, 12, 52); ctx.fillRect(36, -52, 12, 52); /* 凳腳 */
+    ctx.strokeRect(-48, -52, 12, 52); ctx.strokeRect(36, -52, 12, 52);
+    ctx.fillStyle = wood; roundRectPath(ctx, -60, -70, 120, 20, 6); ctx.fill(); /* 凳面 */
+    ctx.stroke();
+    ctx.fillStyle = '#F5A8C0'; roundRectPath(ctx, -44, -82, 88, 12, 5); ctx.fill(); /* 坐墊 */
+    ctx.stroke();
+    return;
+  }
+  /* 椅腳＋椅面（rock 共用） */
+  ctx.fillStyle = woodD;
+  ctx.fillRect(-30, -66, 10, 66); ctx.fillRect(20, -66, 10, 66); /* 前/後腳 */
+  ctx.strokeRect(-30, -66, 10, 66); ctx.strokeRect(20, -66, 10, 66);
+  ctx.fillStyle = wood; roundRectPath(ctx, -40, -84, 80, 16, 5); ctx.fill(); /* 椅面 */
+  ctx.stroke();
+  /* 靠背 */
+  ctx.fillStyle = woodD;
+  ctx.fillRect(-34, -158, 10, 76); ctx.fillRect(24, -158, 10, 76);
+  ctx.strokeRect(-34, -158, 10, 76); ctx.strokeRect(24, -158, 10, 76);
+  ctx.fillStyle = wood; roundRectPath(ctx, -38, -168, 76, 16, 5); ctx.fill(); /* 頂橫 */
+  ctx.stroke();
+  if (id === 'rock') { /* 搖搖椅：弧形搖板 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-52, -6); ctx.quadraticCurveTo(0, 18, 52, -6); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  }
+}
+function renderWoodwork(ctx, t) {
+  /* 背景：暖牆＋木地板 */
+  ctx.fillStyle = '#F5E8D3'; ctx.fillRect(0, 0, 980, 430);
+  ctx.fillStyle = '#E8C9A0'; ctx.fillRect(0, 430, 980, 130);
+  ctx.strokeStyle = 'rgba(138,90,59,0.25)'; ctx.lineWidth = 2;
+  for (let x = 40; x < 980; x += 90) { ctx.beginPath(); ctx.moveTo(x, 430); ctx.lineTo(x - 12, 560); ctx.stroke(); }
+  /* 大黑板（左） */
+  ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 100, 66, 400, 260, 12); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#3E5E4E'; roundRectPath(ctx, 116, 82, 368, 228, 8); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FFF6E8'; ctx.font = '800 26px RHR, sans-serif';
+  ctx.fillText('🪑 家具課・木工', 300, 116);
+  ctx.font = '700 15px RHR, sans-serif';
+  ctx.strokeStyle = 'rgba(255,246,232,0.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(150, 140); ctx.lineTo(450, 140); ctx.stroke();
+  /* 粉筆小圖：椅子＋鋸子 */
+  ctx.beginPath(); ctx.moveTo(170, 210); ctx.lineTo(170, 250); ctx.moveTo(206, 210); ctx.lineTo(206, 250);
+  ctx.moveTo(158, 210); ctx.lineTo(218, 210); ctx.moveTo(158, 250); ctx.lineTo(218, 250); ctx.stroke();
+  ctx.font = '700 14px RHR, sans-serif'; ctx.fillStyle = 'rgba(255,246,232,0.85)';
+  ctx.fillText('做得穩，才收錢！', 330, 190);
+  ctx.fillText('歪太多會翻倒', 330, 216);
+  /* 工作台（右） */
+  ctx.fillStyle = '#B0835C';
+  ctx.fillRect(640, 356, 300, 18); ctx.fillRect(656, 374, 14, 56); ctx.fillRect(910, 374, 14, 56);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.strokeRect(640, 356, 300, 18); ctx.strokeRect(656, 374, 14, 56); ctx.strokeRect(910, 374, 14, 56);
+  ctx.font = '20px RHR, sans-serif';
+  ctx.fillText('🔨', 700, 346); ctx.fillText('🪚', 750, 346); ctx.fillText('📏', 800, 346);
+  /* 刨花堆 */
+  ctx.fillStyle = 'rgba(200,155,106,0.8)';
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(660 + i * 16, 424, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+  /* 主角（左下，拿槌子） */
+  const px = 240, py = 492;
+  ctx.fillStyle = 'rgba(90,62,43,0.12)'; ctx.beginPath(); ctx.ellipse(px, py + 4, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (Game.playerCfg) drawCharacter(ctx, Game.playerCfg, { x: px, y: py, facing: 'right', t, walking: false, scale: 1.1 });
+  ctx.font = '22px RHR, sans-serif';
+  ctx.fillText('🔨', px + 34, py - 60);
+  if (!Woodwork) return;
+  const st = Woodwork.state;
+  /* 待驗收的椅子（中央，繞底部中心旋轉 θ） */
+  ctx.save();
+  ctx.translate(490, 428);
+  ctx.rotate(st === 'ready' ? Woodwork.theta : (st === 'menu' ? 0.06 : Woodwork.theta));
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  drawWoodChair(ctx, Woodwork.chair ? Woodwork.chair.id : 'chair');
+  ctx.restore();
+  /* 木屑（run 時在椅子腳邊） */
+  if (st === 'run') {
+    ctx.fillStyle = '#D8B088';
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(452 + i * 26, 430, 3, 0, Math.PI * 2); ctx.fill(); }
+  }
+  /* 搖擺量表（run/ready/result） */
+  if (st !== 'menu') {
+    const cx = 490, cy = 428, r = 150;
+    ctx.strokeStyle = '#5A3E2B'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - 0.62, -Math.PI / 2 + 0.62); ctx.stroke();
+    ctx.strokeStyle = '#E85A6A'; ctx.lineWidth = 8; /* 危險區（|θ|>0.55） */
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - 0.62, -Math.PI / 2 - WOOD_TIP); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 + WOOD_TIP, -Math.PI / 2 + 0.62); ctx.stroke();
+    ctx.strokeStyle = '#8BC34A'; /* 安全區 */
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - WOOD_TIP, -Math.PI / 2 + WOOD_TIP); ctx.stroke();
+    const na = -Math.PI / 2 + Woodwork.theta; /* 指標 */
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(na) * r, cy + Math.sin(na) * r); ctx.stroke();
+    ctx.fillStyle = '#FF7EB6';
+    ctx.beginPath(); ctx.arc(cx + Math.cos(na) * r, cy + Math.sin(na) * r, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  }
+  /* 驗收進度條（run） */
+  if (st === 'run') {
+    ctx.fillStyle = '#FFF6E8'; roundRectPath(ctx, 340, 44, 300, 22, 8); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#8BC34A';
+    const pw = Math.max(0, (Woodwork.t / WOOD_GOAL_T)) * 292;
+    if (pw > 4) { roundRectPath(ctx, 344, 48, pw, 14, 5); ctx.fill(); }
+    ctx.fillStyle = '#3E2E1E'; ctx.font = '800 13px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`🔨 驗收中 ${Math.min(Woodwork.t, WOOD_GOAL_T).toFixed(1)} / ${WOOD_GOAL_T}s`, 490, 55);
+  }
+  /* 快倒了警告（右上，避黑板/工作台） */
+  if (st === 'run' && Math.abs(Woodwork.theta) > 0.34) {
+    ctx.fillStyle = '#E85A6A'; ctx.font = '800 22px RHR, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚠️ 快倒了！快拍！', 785, 140);
+  }
+  /* 提示牌（ready，右上工作台上方） */
+  if (st === 'ready') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 620, 210, 300, 44, 10); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#FFF6E8'; ctx.font = '800 17px RHR, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔨 點一下開始驗收！', 770, 232);
+  }
+  /* 結果牌（右上工作台上方） */
+  if (st === 'result') {
+    ctx.fillStyle = Woodwork.fail ? '#E85A6A' : '#8BC34A'; roundRectPath(ctx, 600, 180, 330, 74, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FFF6E8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 24px RHR, sans-serif';
+    ctx.fillText(Woodwork.fail ? '💥 翻倒了…' : `🎉 驗收通過！+${Woodwork.chair.coins} 元`, 765, 210);
+    ctx.font = '700 15px RHR, sans-serif';
+    ctx.fillText(Woodwork.fail ? '再試一次～' : `（共驗收 ${(Game.woodwork && Game.woodwork.n) || 0} 件）`, 765, 238);
+    if (!Woodwork.fail) { /* 成功小星星 */
+      for (let i = 0; i < 6; i++) {
+        const a = t * 1.5 + i * 1.05;
+        ctx.font = '16px RHR, sans-serif';
+        ctx.fillText('✨', 490 + Math.cos(a) * 150, 210 + Math.sin(a * 1.3) * 44);
+      }
+    }
+  }
+  /* menu：今日驗收單（黑板右側） */
+  if (st === 'menu') {
+    ctx.fillStyle = '#8A5A3B'; roundRectPath(ctx, 560, 120, 330, 168, 14); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FFF6E8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 21px RHR, sans-serif';
+    ctx.fillText('🔨 今日驗收單', 725, 152);
+    ctx.font = '700 17px RHR, sans-serif';
+    WOODWORK_CHAIRS.forEach((c, i) => ctx.fillText(`${c.emoji} ${c.name} — ${c.coins} 元`, 725, 186 + i * 30));
+  }
+}
