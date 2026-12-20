@@ -2297,11 +2297,13 @@ window.addEventListener('DOMContentLoaded', init);
   if (!matchMedia('(pointer: fine)').matches) return; /* 觸控裝置保留系統預設 */
   const c = document.createElement('div');
   c.id = 'ck-cursor';
-  /* 48-1：比照封面傾斜 -28°（指尖為軸，熱點不變）＋可愛化（圓拳頭/大拇趾鼓包/指節弧/粉紅袖口）；48-1b：點擊特效 3 根驚嘆棒（食指前方、以指尖為中心朝前發散） */
-  c.innerHTML = '<svg viewBox="0 -20 58 72" width="52.2" height="64.8"><g transform="rotate(-28 17.5 3)"><rect class="cdot" x="10.9" y="-12.25" width="5" height="10.5" rx="2.5" transform="rotate(-20 13.4 -7)" fill="#FFD449" stroke="#5A3E2B" stroke-width="2.2"></rect><rect class="cdot" x="15" y="-14.75" width="5" height="10.5" rx="2.5" fill="#FFD449" stroke="#5A3E2B" stroke-width="2.2"></rect><rect class="cdot" x="19.1" y="-12.25" width="5" height="10.5" rx="2.5" transform="rotate(20 21.6 -7)" fill="#FFD449" stroke="#5A3E2B" stroke-width="2.2"></rect><g fill="#FFFFFF" stroke="#5A3E2B" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="22" width="30" height="28" rx="13"></rect><rect x="10.5" y="3" width="14" height="25" rx="7"></rect><ellipse cx="6.5" cy="35" rx="5" ry="7"></ellipse></g><path d="M23.5 22 q3.25 -6 6.5 0" fill="none" stroke="#5A3E2B" stroke-width="2.4" stroke-linecap="round"></path><path d="M30 22 q3 -5.5 6 0" fill="none" stroke="#5A3E2B" stroke-width="2.4" stroke-linecap="round"></path><rect x="7" y="44" width="28" height="6" rx="3" fill="#F5A8C0" stroke="#5A3E2B" stroke-width="2"></rect></g></svg>';
+  /* 48-1：比照封面傾斜 -28°（指尖為軸）＋可愛化（圓拳頭/拇指鼓包/粉紅袖口）；48-1b：指尖前 3 根驚嘆棒
+     49-1：對齊封面參考游標（art/game-cover.png 引導角色指向手）——手合併成單一連續路徑（無部件拼線）、
+     輪廓改白色 3.4＋封面淡桃填色 #FFE1D0、袖口改無線條純填色、3 棒放大（7×16）＋白邊＋常駐顯示 */
+  c.innerHTML = '<svg viewBox="-5 -23 66 72" width="59.4" height="64.8"><g transform="rotate(-28 17.5 3)"><rect class="cbar" x="9.5" y="-18.8" width="7" height="16" rx="3.5" transform="rotate(-20 13 -10.8)"></rect><rect class="cbar" x="14" y="-21" width="7" height="16" rx="3.5"></rect><rect class="cbar" x="18.5" y="-18.8" width="7" height="16" rx="3.5" transform="rotate(20 22 -10.8)"></rect><path d="M17.5 3C21.5 3 24.5 5.8 24.5 9.8L24.5 23.5C28.5 24.5 33.5 27.5 35.2 32.5C36.6 36.8 36.2 41.5 34.4 44.8C32.2 48.8 27.5 50.5 23 50.5L16 50.5C11 50.5 7.5 48.5 6.2 44.5C5 40.8 3.4 39.2 2.6 36.4C1.7 33.2 3 30.2 6.2 28.8C8 28.1 9.5 27.5 10.5 26.2L10.5 9.8C10.5 5.8 13.5 3 17.5 3Z" fill="#FFE1D0" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round"></path><rect x="7.5" y="45" width="25" height="4.5" rx="2.2" fill="#F5A8C0"></rect></g></svg>';
   document.body.appendChild(c);
   document.documentElement.classList.add('ck-cursor');
-  const offX = 17.5 * 0.9, offY = 23 * 0.9; /* 指尖熱點（viewBox 17.5,3；viewBox y 起點 -20 → (3+20)×SCALE 0.9） */
+  const offX = 20.25, offY = 23.4; /* 指尖熱點 (17.5,3)；viewBox x0=-5 y0=-23；SCALE 0.9 → (17.5+5)×0.9 / (3+23)×0.9 */
   window.addEventListener('mousemove', (e) => {
     c.style.display = 'block';
     c.style.transform = `translate(${Math.round(e.clientX - offX)}px, ${Math.round(e.clientY - offY)}px)`;
