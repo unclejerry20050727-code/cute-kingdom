@@ -829,3 +829,32 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - 號碼布：headY=-58 R=25 s=1.15→頭圓 py-95..py-38；布 py-66.7..-48.7 壓臉；胸前＝py-36 以下
 - woodwork CSS 缺漏：.fish-btn/.fish-msg 選擇器列 6 課無 woodwork（css:895/901/908/909/910+）；#woodwork-chairs 無定位；.dance-s 樣式鎖在 #screen-dance（:976）
 - break 現：beat 0.55 offs [0,0.55,1.1,1.65,2.2,3.3,3.85,4.4]；variety46:312 斷言 g2=0.55
+
+## 第四十九輪：封面游標對齊參考游標（Jerry 要求 12-04）
+
+1. 游標手圖示應像封面圖的參考游標那樣，**只有整個外圍輪廓有線條**（現在像幾個部件組合、每個部件都有線，很醜）
+2. 游標左上的 3 根棒子應該**大一些**
+3. **輪廓應該是白色**（仔細看封面圖）
+
+### 發現
+- 真正的「封面圖」＝ `art/game-cover.png`（1086×1448 無損 PNG，「可愛國」海報），不是截圖 3rd-game-ref.jpg
+- 參考游標＝封面引導角色（小宥）指著床圖示的手：淡桃色手（實測 ≈ #FFE1D0）＋白色粗輪廓＋指尖前方 2~3 根黃棒（黃 #FFD449、白邊 #FFF）；裁切存 /tmp/refcrops/gc1~gc4.jpg
+- ⚠️ 本輪開始時檔案被並行修改過（第一次 read 看到的是舊版 48-1b，基線 commit 前已變 3 圓棒版）——以 commit 後狀態為準
+
+### 修改（49-1）
+- **單一連續路徑**：舊 3 部件（掌 rect＋食指 rect＋拇指 ellipse）＋2 指節弧＋袖口描邊 → 合併成一個 path（無部件拼線）；白色輪廓 3.4（round join）、填色改封面淡桃 #FFE1D0
+- **袖口**：粉紅袖口去深棕線、改純填色（25×4.5 rect 置於腕部內）
+- **3 棒放大＋常駐**：5×10.5 → 7×16（圓角 3.5）＋白邊 2.6，改**常駐顯示**（參考圖棒子是游標的一部分，非點擊特效）；扇形 ±20° 在指尖前（左上）；點擊時白邊加粗 3.4（按壓感）
+- **viewBox/熱點**：viewBox "0 -20 58 72" → "-5 -23 66 72"（容納放大棒）；元件 52.2×64.8 → 59.4×64.8；offX 15.75→20.25、offY 20.7→23.4（指尖 (17.5,3) 仍＝滑鼠熱點）；CSS .down transform-origin 同步 20.25px 23.4px
+- CSS：.cdot（預設 opacity 0）→ .cbar（常駐、黃填白邊）
+- js/game.js 47-6 IIFE（~2296 行起）＋ css/style.css 1065-1070
+
+### 子步驟
+- [x] 49-0 git init（AGENTS.md 要求；基線 commit 1030b9c）
+- [x] 49-1 游標改完＋test/peek49cursor.mjs 截圖驗證（idle/down/zoom 3x）＋flow.mjs 完整回歸綠
+- [ ] 49-2 等 Jerry 驗收（若填色要純白／棒子再大些，小調即可）
+- [ ] 48-7 字型 v38＋發布（上一輪未完，待補）
+
+### 環境
+- 新工作區 ~/Projects/20261023_3rd-game 無 node_modules → 已 symlink 到 ~/Downloads/20261023-3rd-game/node_modules（playwright 1.64.1）；.gitignore 已含 node_modules/
+- 驗證截圖：/tmp/shots49/idle.png、down.png、zoom3x.png
