@@ -1065,6 +1065,6 @@ body {
 html.ck-cursor, html.ck-cursor * { cursor: none !important; }
 #ck-cursor { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; display: none; will-change: transform; }
 #ck-cursor svg { display: block; transition: transform 0.07s ease-out; }
-#ck-cursor .cbar { fill: #FFD449; stroke: #FFF; stroke-width: 2.6; } /* 49-1：指尖前 3 棒（放大＋白邊、常駐顯示，對齊封面） */
-#ck-cursor.down .cbar { stroke-width: 3.4; } /* 點擊：棒子白邊加粗，按壓感 */
-#ck-cursor.down svg { transform: scale(0.92); transform-origin: 20.25px 23.4px; } /* 49-1：指尖熱點（viewBox -5 -23） */
+#ck-cursor .cbar { fill: #FFD449; stroke: #FFF; stroke-width: 2.6; opacity: 0; transition: opacity 0.08s; } /* 49-1：指尖前 3 棒（放大＋白邊）；49-2：點擊才出現 */
+#ck-cursor.down .cbar { opacity: 1; stroke-width: 3.4; } /* 點擊：棒子出現＋白邊加粗，按壓感 */
+#ck-cursor.down svg { transform: scale(0.92); transform-origin: 20.7px 23.4px; } /* 指尖熱點（viewBox -5.5 -23） */
