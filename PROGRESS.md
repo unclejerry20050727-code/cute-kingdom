@@ -852,9 +852,21 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 ### 子步驟
 - [x] 49-0 git init（AGENTS.md 要求；基線 commit 1030b9c）
 - [x] 49-1 游標改完＋test/peek49cursor.mjs 截圖驗證（idle/down/zoom 3x）＋flow.mjs 完整回歸綠
-- [ ] 49-2 等 Jerry 驗收（若填色要純白／棒子再大些，小調即可）
-- [ ] 48-7 字型 v38＋發布（上一輪未完，待補）
+- [x] 49-2 Jerry 二巡三修（見下）＋截圖再驗＋flow 回歸綠
+- [x] 49-3 發布：本機歷史接上 origin/main（rebase --onto）＋push＋.livesmoke49 部署驗證
+- [x] 48-7 字型 v38＋發布（48-7a 0613532 已上 remote；本輪 push 正式接上 main）
+
+### 49-2 三修（Jerry 二巡）
+- **拇指突出**：手路徑左側重做——舊版沿左側平滑鼓包→新版獨立圓形拇指鼓包（最外 x≈0.6、y26.5-37.3）＋上下小凹口（C4.9 38.6 5.2 37.8 5.8 37.3／C8.4 26.2 10.5 25.8 10.5 24.6）與拳頭分開，比照封面拇指比例
+- **3 棒點擊才出現**：.cbar 預設 opacity 0（transition 0.08s）→.down opacity 1＋白邊加粗 3.4；尺寸維持 49-1 的 7×16＋白邊
+- **雙層輪廓**：最外白＋內層深咖啡（封面實測 #5A4445）——同一路徑畫兩次：先 fill #FFE1D0＋白描 6.8，再純描邊深咖啡 2.4 疊上（**fill="none" 必需，否則預設黑填蓋手**——本輪截圖抓出）；可見白外層 2.2px
+- **viewBox**："-5 -23 66 72" → "-5.5 -23 70 73"（手底＋6.8 白描在 -28° 旋轉後最低點 48.64<49 恰好容納）；元件 63×65.7；offX 20.25→20.7、offY 23.4 不變；CSS .down transform-origin 20.7px 23.4px
+
+### 49-3 發布備註
+- 本機 repo 歷史與 remote 無關（49-0 fresh init）→ `git rebase --onto origin/main 1030b9c` 把 3 commit（49-1×2＋49-2）接上 0613532；author/committer 用 repo 慣例 Omarchy-bot <unclejerry20050727+obot>（與 remote 歷史一致）
+- ⚠️ **Pages build 失敗**：node_modules **symlink 被 commit 進 repo**（.gitignore `node_modules/` 尾斜線只忽略目錄、不忽略 symlink）→ Jekyll chdir 不存在的 symlink 崩掉；修：`git rm --cached node_modules`＋.gitignore 改 `node_modules`（本地 symlink 保留供 playwright 用）
+- flow.mjs 重生 shots 皆 <0.5% 像素雜訊（01-cover 0 diff＝shots 不含游標）→ 還原保持 release 乾淨
 
 ### 環境
-- 新工作區 ~/Projects/20261023_3rd-game 無 node_modules → 已 symlink 到 ~/Downloads/20261023-3rd-game/node_modules（playwright 1.64.1）；.gitignore 已含 node_modules/
-- 驗證截圖：/tmp/shots49/idle.png、down.png、zoom3x.png
+- 新工作區 ~/Projects/20261023_3rd-game 無 node_modules → 已 symlink 到 ~/Downloads/20261023-3rd-game/node_modules（playwright 1.64.1）；.gitignore 改 `node_modules`（無尾斜線，連 symlink 也忽略）
+- 驗證截圖：/tmp/shots49/idle.png、down.png、zoom3x.png（49-1）；final4x.png、compare3.png（49-2 拇指對照封面 refhand.png）
