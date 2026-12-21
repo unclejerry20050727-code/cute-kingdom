@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
     [c.thumb, '拇指鼓包路徑（凹口塑形 C2.6 36.6 0.7 34.5 0.6 32）'],
     [c.bars === 3, `3 根棒（=${c.bars}）`],
     [c.barIdle === '0', `棒子預設隱藏（opacity=${c.barIdle}）`],
-    [c.barDown === '1', `點擊才出現（.down opacity=${c.barDown}）`],
+    [r.barDown === '1', `點擊才出現（.down opacity=${r.barDown}）`],
     [errs.length === 0, `pageErr 0（${errs.length}）${errs.length ? errs[0] : ''}`],
   ];
   let fails = 0;

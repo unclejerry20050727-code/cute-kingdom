@@ -866,6 +866,7 @@ ROADMAP 候選 1。28 輪已有时鐘基礎（Game.clock、1 秒＝1 遊戲分�
 - 本機 repo 歷史與 remote 無關（49-0 fresh init）→ `git rebase --onto origin/main 1030b9c` 把 3 commit（49-1×2＋49-2）接上 0613532；author/committer 用 repo 慣例 Omarchy-bot <unclejerry20050727+obot>（與 remote 歷史一致）
 - ⚠️ **Pages build 失敗**：node_modules **symlink 被 commit 進 repo**（.gitignore `node_modules/` 尾斜線只忽略目錄、不忽略 symlink）→ Jekyll chdir 不存在的 symlink 崩掉；修：`git rm --cached node_modules`＋.gitignore 改 `node_modules`（本地 symlink 保留供 playwright 用）
 - flow.mjs 重生 shots 皆 <0.5% 像素雜訊（01-cover 0 diff＝shots 不含游標）→ 還原保持 release 乾淨
+- ✅ 部署結果：首 push 32371f9 被 node_modules 問題擋（build 50815324404 failure）；修後 push 2787e40 → build 50818157219 **success（1m14s）**；.livesmoke49 **9 項全過**（viewBox/雙層輪廓/拇指路徑/3 棒預設隱點擊現/pageErr 0）
 
 ### 環境
 - 新工作區 ~/Projects/20261023_3rd-game 無 node_modules → 已 symlink 到 ~/Downloads/20261023-3rd-game/node_modules（playwright 1.64.1）；.gitignore 改 `node_modules`（無尾斜線，連 symlink 也忽略）
